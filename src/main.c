@@ -123,6 +123,17 @@ static uint64_t fingerprint(const uint8_t *buf, size_t n, uint64_t off) {
     return s;
 }
 
+/* Write free text as one CSV field: quoted when it holds a comma, quote or line break. */
+static void csv_text(FILE *f, const char *s) {
+    if (!strpbrk(s, ",\"\r\n")) { fputs(s, f); return; }
+    fputc('"', f);
+    for (; *s; s++) {
+        if (*s == '"') fputc('"', f);
+        fputc(*s, f);
+    }
+    fputc('"', f);
+}
+
 static int frag_cmp(const void *a, const void *b) {
     const frag_t *x = a, *y = b;
     if (x->idx != y->idx) return x->idx < y->idx ? -1 : 1;
@@ -457,9 +468,10 @@ int main(int argc, char **argv) {
                     for (int p = 0; p < NPH; p++) fprintf(f, ",t_%s_mean", PH_NAME[p]);
                     fprintf(f, ",t_total,decode_imbalance,peak_rss_mib\n");
                 }
-                fprintf(f, "%s,%s,%s,%s,%s,%d,%d,%s,%.3f,%llu,%.3f,%.6f,%.6f,%.6f,%d,%d,%llu,"
+                csv_text(f, cfg.label);
+                fprintf(f, ",%s,%s,%s,%s,%d,%d,%s,%.3f,%llu,%.3f,%.6f,%.6f,%.6f,%d,%d,%llu,"
                            "%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%016llx,%016llx,%s",
-                        cfg.label, job ? job : "", host, GIT_HASH, mode_name(), P, threads, sched,
+                        job ? job : "", host, GIT_HASH, mode_name(), P, threads, sched,
                         total / 1048576.0, (unsigned long long)M, cfg.coverage, cfg.p_sub, cfg.p_ins, cfg.p_del,
                         cfg.nsym, cfg.repair, (unsigned long long)cfg.seed,
                         cnt[0], cnt[1], cnt[2], cnt[3], cnt[4], cnt[5], cnt[6], cnt[7],
