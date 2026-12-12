@@ -14,6 +14,6 @@ export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 for S in static static,1 dynamic,1 dynamic,64 dynamic,1024 guided; do
   for r in $(seq "$REPS"); do
     OMP_SCHEDULE=$S srun -n 1 -c "$OMP_NUM_THREADS" ./bin/dnastor_omp --synthetic-mb "$MB" \
-      --csv results/e8_schedule.csv --label "e8-$S"
+      --csv results/e8_schedule.csv --label "e8-${S//,/:}"
   done
 done

@@ -31,7 +31,14 @@ def load(name):
     if not path.exists():
         return []
     with open(path, newline="") as f:
-        rows = list(csv.DictReader(f))
+        rd = csv.reader(f)
+        head = next(rd)
+        rows = []
+        for r in rd:
+            extra = len(r) - len(head)
+            if extra > 0:                     # label contained commas (e.g. "e8-static,1")
+                r = [",".join(r[:extra + 1])] + r[extra + 1:]
+            rows.append(dict(zip(head, r)))
     for r in rows:
         for k, v in r.items():
             try:

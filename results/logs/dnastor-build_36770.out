@@ -1,0 +1,57 @@
+job 36770 on julia, REPS=1
+rm -rf bin
+mkdir -p bin
+cc -O3 -march=native -std=gnu11 -Wall -Wextra -D_FILE_OFFSET_BITS=64 -DGIT_HASH=\"unknown\" -o bin/dnastor_serial src/main.c src/rs.c src/codec.c src/channel.c src/dataset.c -lm
+src/main.c: In function ‘main’:
+src/main.c:262: warning: ignoring ‘#pragma omp parallel’ [-Wunknown-pragmas]
+  262 |     #pragma omp parallel for schedule(static)
+      | 
+src/main.c:278: warning: ignoring ‘#pragma omp parallel’ [-Wunknown-pragmas]
+  278 |     #pragma omp parallel for schedule(static)
+      | 
+src/main.c:287: warning: ignoring ‘#pragma omp parallel’ [-Wunknown-pragmas]
+  287 |     #pragma omp parallel for schedule(static)
+      | 
+src/main.c:322: warning: ignoring ‘#pragma omp parallel’ [-Wunknown-pragmas]
+  322 |     #pragma omp parallel for schedule(runtime) reduction(+:n_fast,n_rep,n_fail,n_att)
+      | 
+cc -O3 -march=native -std=gnu11 -Wall -Wextra -D_FILE_OFFSET_BITS=64 -DGIT_HASH=\"unknown\" -o bin/gen_field src/gen_field.c src/dataset.c -lm
+cc -O3 -march=native -std=gnu11 -Wall -Wextra -D_FILE_OFFSET_BITS=64 -DGIT_HASH=\"unknown\" -fopenmp -o bin/dnastor_omp src/main.c src/rs.c src/codec.c src/channel.c src/dataset.c -lm
+mpicc -O3 -march=native -std=gnu11 -Wall -Wextra -D_FILE_OFFSET_BITS=64 -DGIT_HASH=\"unknown\" -DUSE_MPI -o bin/dnastor_mpi src/main.c src/rs.c src/codec.c src/channel.c src/dataset.c -lm
+src/main.c: In function ‘main’:
+src/main.c:262: warning: ignoring ‘#pragma omp parallel’ [-Wunknown-pragmas]
+  262 |     #pragma omp parallel for schedule(static)
+      | 
+src/main.c:278: warning: ignoring ‘#pragma omp parallel’ [-Wunknown-pragmas]
+  278 |     #pragma omp parallel for schedule(static)
+      | 
+src/main.c:287: warning: ignoring ‘#pragma omp parallel’ [-Wunknown-pragmas]
+  287 |     #pragma omp parallel for schedule(static)
+      | 
+src/main.c:304: warning: ignoring ‘#pragma omp parallel’ [-Wunknown-pragmas]
+  304 |         #pragma omp parallel for schedule(static)
+      | 
+src/main.c:322: warning: ignoring ‘#pragma omp parallel’ [-Wunknown-pragmas]
+  322 |     #pragma omp parallel for schedule(runtime) reduction(+:n_fast,n_rep,n_fail,n_att)
+      | 
+mpicc -O3 -march=native -std=gnu11 -Wall -Wextra -D_FILE_OFFSET_BITS=64 -DGIT_HASH=\"unknown\" -DUSE_MPI -fopenmp -o bin/dnastor_hybrid src/main.c src/rs.c src/codec.c src/channel.c src/dataset.c -lm
+cc -O3 -march=native -std=gnu11 -Wall -Wextra -D_FILE_OFFSET_BITS=64 -DGIT_HASH=\"unknown\" -o bin/test_rs tests/test_rs.c src/rs.c src/codec.c src/channel.c -lm
+./bin/test_rs
+rs nsym=8   corrected 2000/2000 within limit, flagged 2000/2000 over limit
+rs nsym=12  corrected 2000/2000 within limit, flagged 2000/2000 over limit
+rs nsym=16  corrected 2000/2000 within limit, flagged 2000/2000 over limit
+codec nsym=12  substitutions 300/300, insertion repair 300/300, deletion repair 300/300
+codec nsym=8   substitutions 300/300, insertion repair 300/300, deletion repair 300/300
+channel  deterministic for a fixed (seed, oligo, copy)
+
+all tests passed
+sh tests/run_e2e.sh
+== 1. noiseless round trip
+ok
+== 2. default error model, coverage 20
+ok
+== 3. determinism across builds
+ok   serial == omp
+ok   serial == mpi
+ok   serial == hybrid
+all end-to-end checks passed
