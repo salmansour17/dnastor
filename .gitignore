@@ -1,0 +1,5 @@
+bin/
+*.o
+*.exe
+data/*.bin
+__pycache__/

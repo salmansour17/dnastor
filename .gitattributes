@@ -1,0 +1,4 @@
+# Keep Unix line endings so the shell and Slurm scripts run on the cluster.
+* text=auto eol=lf
+*.png binary
+*.pdf binary
