@@ -3,3 +3,5 @@ bin/
 *.exe
 data/*.bin
 __pycache__/
+gmon.out
+perf.data*
