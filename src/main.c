@@ -52,6 +52,18 @@ static void die(const char *msg) {
     finish(1);
 }
 
+enum { IO_COLLECTIVE = 0, IO_INDEPENDENT = 1, IO_GATHER = 2 };
+
+static const char *io_name(int mode) {
+#ifdef USE_MPI
+    static const char *NAME[] = { "collective", "independent", "gather" };
+    return NAME[mode];
+#else
+    (void)mode;
+    return "posix";                       /* no MPI: one plain fwrite */
+#endif
+}
+
 static void usage(void) {
     if (g_rank) return;
     printf(
@@ -66,6 +78,8 @@ static void usage(void) {
         "  --nsym N           Reed-Solomon parity bytes, even, 2..32 (default 12)\n"
         "  --no-repair        do not try to repair reads with one indel\n"
         "  --repair-mode M    dedup (default, skips repeated candidates) or naive (tries all)\n"
+        "  --io M             how MPI writes --output: collective (default), independent, gather\n"
+        "  --io-bench         only time writing the input to --output, then stop (E10)\n"
         "  --seed S           random seed (default 42)\n"
         "OpenMP schedule of the decode loop: set OMP_SCHEDULE (static, dynamic,64, guided).\n");
 }
@@ -100,12 +114,21 @@ static void parse_args(int argc, char **argv, config_t *c) {
             else if (!strcmp(m, "naive")) c->repair_dedup = 0;
             else die("--repair-mode must be dedup or naive");
         }
+        else if (!strcmp(a, "--io")) {
+            const char *m = NEXT();
+            if (!strcmp(m, "collective")) c->io_mode = IO_COLLECTIVE;
+            else if (!strcmp(m, "independent")) c->io_mode = IO_INDEPENDENT;
+            else if (!strcmp(m, "gather")) c->io_mode = IO_GATHER;
+            else die("--io must be collective, independent or gather");
+        }
+        else if (!strcmp(a, "--io-bench")) c->io_bench = 1;
         else if (!strcmp(a, "--seed")) c->seed = strtoull(NEXT(), NULL, 10);
         else if (!strcmp(a, "--help") || !strcmp(a, "-h")) { usage(); finish(0); }
         else { usage(); die("unknown option"); }
 #undef NEXT
     }
     if (!c->input && c->synthetic_mb <= 0) { usage(); die("give --input FILE or --synthetic-mb MB"); }
+    if (c->io_bench && !c->output) die("--io-bench needs --output FILE");
     if (c->nsym < 2 || c->nsym > MAX_NSYM || c->nsym % 2) die("--nsym must be even and between 2 and 32");
     if (c->coverage <= 0 || c->coverage > 30) die("--coverage must be in (0, 30]");
     if (c->p_sub < 0 || c->p_ins < 0 || c->p_del < 0 || c->p_sub + c->p_ins + c->p_del >= 1) die("error rates must be >= 0 and sum to < 1");
@@ -202,6 +225,91 @@ static const char *mode_name(void) {
 #endif
 }
 
+/* Write this rank's block [b0, b0 + nbytes) of an output file of `total` bytes.
+ *   collective   MPI_File_write_at_all: ranks write together, MPI may merge requests
+ *   independent  MPI_File_write_at: every rank writes on its own
+ *   gather       MPI_Gatherv to rank 0, which writes the whole file with fwrite */
+static void write_block(const char *path, int io_mode, const uint8_t *buf, size_t nbytes, uint64_t b0, uint64_t total) {
+#ifdef USE_MPI
+    check_int(nbytes, "output block");
+    if (io_mode == IO_GATHER) {
+        check_int(total, "gathered output (use --io collective for files over 2 GiB)");
+        int n = (int)nbytes, ok = 1;
+        int *cnt = NULL, *dsp = NULL;
+        uint8_t *all = NULL;
+        if (g_rank == 0) {
+            cnt = xmalloc((size_t)g_size * sizeof(int));
+            dsp = xmalloc((size_t)g_size * sizeof(int));
+            all = xmalloc((size_t)total);
+        }
+        MPI_Gather(&n, 1, MPI_INT, cnt, 1, MPI_INT, 0, MPI_COMM_WORLD);
+        if (g_rank == 0) {
+            int acc = 0;
+            for (int r = 0; r < g_size; r++) { dsp[r] = acc; acc += cnt[r]; }
+        }
+        MPI_Gatherv(buf, n, MPI_BYTE, all, cnt, dsp, MPI_BYTE, 0, MPI_COMM_WORLD);
+        if (g_rank == 0) {
+            FILE *f = fopen(path, "wb");
+            ok = f && fwrite(all, 1, (size_t)total, f) == (size_t)total;
+            if (f) fclose(f);
+            free(all); free(cnt); free(dsp);
+        }
+        MPI_Bcast(&ok, 1, MPI_INT, 0, MPI_COMM_WORLD);
+        if (!ok) die("cannot write output file");
+        return;
+    }
+    MPI_File fh;
+    if (MPI_File_open(MPI_COMM_WORLD, path, MPI_MODE_CREATE | MPI_MODE_WRONLY, MPI_INFO_NULL, &fh) != MPI_SUCCESS)
+        die("cannot open output file");
+    MPI_File_set_size(fh, (MPI_Offset)total);        /* drop any old, longer contents */
+    if (io_mode == IO_INDEPENDENT)
+        MPI_File_write_at(fh, (MPI_Offset)b0, buf, (int)nbytes, MPI_BYTE, MPI_STATUS_IGNORE);
+    else
+        MPI_File_write_at_all(fh, (MPI_Offset)b0, buf, (int)nbytes, MPI_BYTE, MPI_STATUS_IGNORE);
+    MPI_File_close(&fh);
+#else
+    (void)io_mode; (void)b0; (void)total;
+    FILE *f = fopen(path, "wb");
+    if (!f || fwrite(buf, 1, nbytes, f) != nbytes) die("cannot write output file");
+    fclose(f);
+#endif
+}
+
+/* --io-bench (E10): time only writing the input data to --output with the chosen
+ * --io mode. The time runs from a barrier before the write to a barrier after it,
+ * so it is the time of the slowest rank. */
+static void io_bench(const config_t *c, const uint8_t *data, size_t nbytes, uint64_t b0, uint64_t total) {
+#ifdef USE_MPI
+    MPI_Barrier(MPI_COMM_WORLD);
+#endif
+    double t0 = now_s();
+    write_block(c->output, c->io_mode, data, nbytes, b0, total);
+#ifdef USE_MPI
+    MPI_Barrier(MPI_COMM_WORLD);
+#endif
+    double t = now_s() - t0;
+    if (g_rank != 0) return;
+    double mib = total / 1048576.0;
+    printf("io-bench %s | %d rank(s) | %s | %.2f MiB in %.4f s = %.1f MiB/s\n",
+           mode_name(), g_size, io_name(c->io_mode), mib, t, t > 0 ? mib / t : 0.0);
+    if (!c->csv) return;
+    FILE *probe = fopen(c->csv, "r");
+    int fresh = (probe == NULL);
+    if (probe) fclose(probe);
+    FILE *f = fopen(c->csv, "a");
+    if (!f) { fprintf(stderr, "dnastor: cannot open %s\n", c->csv); return; }
+    if (fresh) fprintf(f, "label,job_id,host,commit,mode,ranks,io_mode,output_mib,t_write,mib_per_s\n");
+    const char *job = getenv("SLURM_JOB_ID");
+    char host[128] = "unknown";
+#ifdef HAVE_POSIX
+    gethostname(host, sizeof host);
+#endif
+    csv_text(f, c->label);
+    fprintf(f, ",%s,%s,%s,%s,%d,%s,%.3f,%.6f,%.2f\n", job ? job : "", host, GIT_HASH, mode_name(), g_size,
+            io_name(c->io_mode), mib, t, t > 0 ? mib / t : 0.0);
+    fclose(f);
+}
+
 static void schedule_name(char *buf, size_t n) {
 #ifdef _OPENMP
     omp_sched_t kind; int chunk;
@@ -275,6 +383,11 @@ int main(int argc, char **argv) {
         synth_fill(cfg.seed, b0, nbytes, data);
     }
     T[PH_READ] = now_s() - t0;
+    if (cfg.io_bench) {
+        io_bench(&cfg, data, nbytes, b0, total);
+        free(data);
+        finish(0);
+    }
 
     /* ---- encode ---- */
     t0 = now_s();
@@ -400,20 +513,7 @@ int main(int argc, char **argv) {
 
     /* ---- optional output ---- */
     t0 = now_s();
-    if (cfg.output) {
-#ifdef USE_MPI
-        MPI_File fh;
-        check_int(nbytes, "output block");
-        if (MPI_File_open(MPI_COMM_WORLD, cfg.output, MPI_MODE_CREATE | MPI_MODE_WRONLY, MPI_INFO_NULL, &fh) != MPI_SUCCESS)
-            die("cannot open output file");
-        MPI_File_write_at_all(fh, (MPI_Offset)b0, out, (int)nbytes, MPI_BYTE, MPI_STATUS_IGNORE);
-        MPI_File_close(&fh);
-#else
-        FILE *f = fopen(cfg.output, "wb");
-        if (!f || fwrite(out, 1, nbytes, f) != nbytes) die("cannot write output file");
-        fclose(f);
-#endif
-    }
+    if (cfg.output) write_block(cfg.output, cfg.io_mode, out, nbytes, b0, total);
     T[PH_WRITE] = now_s() - t0;
     free(out); free(data);
     double t_total = now_s() - t_all;

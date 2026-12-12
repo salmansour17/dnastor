@@ -48,6 +48,8 @@ typedef struct {
     int nsym;                 /* RS parity bytes */
     int repair;               /* 1 = try single indel repair */
     int repair_dedup;         /* 1 = skip duplicate repair candidates (optimized), 0 = naive */
+    int io_mode;              /* output write: 0 MPI-IO collective, 1 MPI-IO independent, 2 gather on rank 0 */
+    int io_bench;             /* 1 = only time writing the input to --output (E10) */
     uint64_t seed;
 } config_t;
 
