@@ -47,6 +47,7 @@ typedef struct {
     double p_sub, p_ins, p_del;
     int nsym;                 /* RS parity bytes */
     int repair;               /* 1 = try single indel repair */
+    int repair_dedup;         /* 1 = skip duplicate repair candidates (optimized), 0 = naive */
     uint64_t seed;
 } config_t;
 

@@ -9,6 +9,10 @@
 #include <stdint.h>
 
 void codec_init(int nsym);
+
+/* Indel repair search: 0 = naive (every candidate), 1 = skip candidates that
+ * give the same read as one already tried (default). Same results, fewer decodes. */
+void codec_set_repair_mode(int dedup);
 int  codec_cw_bytes(void);   /* codeword length n = MSG_BYTES + nsym */
 int  codec_bases(void);      /* oligo length in bases = 4 * n */
 

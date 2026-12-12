@@ -9,6 +9,9 @@ static int     g_n;                  /* codeword bytes */
 static int     g_L;                  /* oligo bases */
 static uint8_t g_gen[MAX_NSYM + 1];
 static uint8_t g_mask[MAX_CW_BYTES];  /* whitening mask, fixed for every oligo */
+static int     g_dedup = 1;           /* indel repair skips duplicate candidates */
+
+void codec_set_repair_mode(int dedup) { g_dedup = dedup ? 1 : 0; }
 
 void codec_init(int nsym) {
     g_nsym = nsym;
@@ -62,10 +65,15 @@ int decode_read(const uint8_t *bases, int len, int repair, uint64_t n_oligos,
     }
     if (!repair) return RD_FAIL;
 
+    /* With g_dedup, candidates identical to one already tried are skipped. A
+     * skipped candidate is the same sequence as an earlier one, which failed,
+     * so the result is exactly the same as the naive search, with fewer decodes. */
     uint8_t tmp[MAX_READ];
     if (len == g_L + 1) {
-        /* one insertion: try deleting each base (naive baseline: every position) */
+        /* one insertion: try deleting each base */
         for (int p = 0; p <= g_L; p++) {
+            /* deleting either of two equal neighbours gives the same read */
+            if (g_dedup && p > 0 && bases[p] == bases[p - 1]) continue;
             memcpy(tmp, bases, (size_t)p);
             memcpy(tmp + p, bases + p + 1, (size_t)(g_L - p));
             (*attempts)++;
@@ -77,6 +85,8 @@ int decode_read(const uint8_t *bases, int len, int repair, uint64_t n_oligos,
             memcpy(tmp, bases, (size_t)p);
             memcpy(tmp + p + 1, bases + p, (size_t)(len - p));
             for (uint8_t b = 0; b < 4; b++) {
+                /* inserting b just after an equal base gives the same read as inserting it before */
+                if (g_dedup && p > 0 && bases[p - 1] == b) continue;
                 tmp[p] = b;
                 (*attempts)++;
                 if (try_decode(tmp, n_oligos, index, payload)) return RD_REPAIRED;

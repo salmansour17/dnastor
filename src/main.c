@@ -65,6 +65,7 @@ static void usage(void) {
         "  --p-del P          deletion rate per base (default 0.0005)\n"
         "  --nsym N           Reed-Solomon parity bytes, even, 2..32 (default 12)\n"
         "  --no-repair        do not try to repair reads with one indel\n"
+        "  --repair-mode M    dedup (default, skips repeated candidates) or naive (tries all)\n"
         "  --seed S           random seed (default 42)\n"
         "OpenMP schedule of the decode loop: set OMP_SCHEDULE (static, dynamic,64, guided).\n");
 }
@@ -76,6 +77,7 @@ static void parse_args(int argc, char **argv, config_t *c) {
     c->p_sub = 0.005; c->p_ins = 0.0005; c->p_del = 0.0005;
     c->nsym = 12;
     c->repair = 1;
+    c->repair_dedup = 1;
     c->seed = 42;
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i];
@@ -92,6 +94,12 @@ static void parse_args(int argc, char **argv, config_t *c) {
         else if (!strcmp(a, "--p-del")) c->p_del = atof(NEXT());
         else if (!strcmp(a, "--nsym")) c->nsym = atoi(NEXT());
         else if (!strcmp(a, "--no-repair")) c->repair = 0;
+        else if (!strcmp(a, "--repair-mode")) {
+            const char *m = NEXT();
+            if (!strcmp(m, "dedup")) c->repair_dedup = 1;
+            else if (!strcmp(m, "naive")) c->repair_dedup = 0;
+            else die("--repair-mode must be dedup or naive");
+        }
         else if (!strcmp(a, "--seed")) c->seed = strtoull(NEXT(), NULL, 10);
         else if (!strcmp(a, "--help") || !strcmp(a, "-h")) { usage(); finish(0); }
         else { usage(); die("unknown option"); }
@@ -223,6 +231,7 @@ int main(int argc, char **argv) {
     parse_args(argc, argv, &cfg);
     rs_init();
     codec_init(cfg.nsym);
+    codec_set_repair_mode(cfg.repair_dedup);
 
     const int P = g_size, rank = g_rank;
     const int L = codec_bases();
@@ -443,8 +452,9 @@ int main(int argc, char **argv) {
         const char *verdict = (cnt[6] == 0) ? "BIT-EXACT" : "MISMATCH";
 
         printf("dnastor %s | %d rank(s) x %d thread(s) | schedule %s | commit %s\n", mode_name(), P, threads, sched, GIT_HASH);
-        printf("input   %.2f MiB, %llu oligos of %d bases, coverage %.1f, sub/ins/del %.4f/%.4f/%.4f, nsym %d\n",
-               total / 1048576.0, (unsigned long long)M, L, cfg.coverage, cfg.p_sub, cfg.p_ins, cfg.p_del, cfg.nsym);
+        printf("input   %.2f MiB, %llu oligos of %d bases, coverage %.1f, sub/ins/del %.4f/%.4f/%.4f, nsym %d, repair %s\n",
+               total / 1048576.0, (unsigned long long)M, L, cfg.coverage, cfg.p_sub, cfg.p_ins, cfg.p_del, cfg.nsym,
+               !cfg.repair ? "off" : cfg.repair_dedup ? "dedup" : "naive");
         printf("reads   %lld total: %lld clean, %lld repaired, %lld failed | RS decode attempts %lld\n",
                cnt[0], cnt[1], cnt[2], cnt[3], cnt[4]);
         printf("result  %s | oligos lost %lld (%.4f%%) | bytes wrong %lld | fingerprint %016llx\n",
@@ -466,7 +476,7 @@ int main(int argc, char **argv) {
                                "reads,reads_clean,reads_repaired,reads_failed,rs_attempts,oligos_lost,bytes_wrong,votes_disagree,fingerprint_in,fingerprint_out,verdict");
                     for (int p = 0; p < NPH; p++) fprintf(f, ",t_%s_max", PH_NAME[p]);
                     for (int p = 0; p < NPH; p++) fprintf(f, ",t_%s_mean", PH_NAME[p]);
-                    fprintf(f, ",t_total,decode_imbalance,peak_rss_mib\n");
+                    fprintf(f, ",t_total,decode_imbalance,peak_rss_mib,repair_mode\n");
                 }
                 csv_text(f, cfg.label);
                 fprintf(f, ",%s,%s,%s,%s,%d,%d,%s,%.3f,%llu,%.3f,%.6f,%.6f,%.6f,%d,%d,%llu,"
@@ -478,7 +488,8 @@ int main(int argc, char **argv) {
                         (unsigned long long)fp[0], (unsigned long long)fp[1], verdict);
                 for (int p = 0; p < NPH; p++) fprintf(f, ",%.6f", Tmax[p]);
                 for (int p = 0; p < NPH; p++) fprintf(f, ",%.6f", Tsum[p] / P);
-                fprintf(f, ",%.6f,%.4f,%.1f\n", tot_max, imb, rss_max);
+                fprintf(f, ",%.6f,%.4f,%.1f,%s\n", tot_max, imb, rss_max,
+                        !cfg.repair ? "off" : cfg.repair_dedup ? "dedup" : "naive");
                 fclose(f);
             }
         }
