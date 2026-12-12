@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Turn results/*.csv into figures (results/figures/) and a summary table.
+"""Turn the CSVs of one results folder into figures (<folder>/figures/) and a summary table.
 
 Each configuration is summarised by the median over its repetitions.
 Needs only the standard library and matplotlib:
     python3 -m pip install --user matplotlib
-    python3 scripts/plot_results.py
+    python3 scripts/plot_results.py                  # results/ (first runs)
+    python3 scripts/plot_results.py results/final    # final campaign
 """
 import csv
+import sys
 import statistics as st
 from collections import defaultdict
 from pathlib import Path
@@ -16,7 +18,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent.parent
-RES = ROOT / "results"
+RES = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "results"
 FIG = RES / "figures"
 PHASES = ["read", "encode", "channel", "shuffle", "decode", "route", "vote", "write"]
 COLORS = {"read": "#9aa5b8", "encode": "#2559c4", "channel": "#16804f", "shuffle": "#e0a030",

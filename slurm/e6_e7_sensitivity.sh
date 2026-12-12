@@ -16,12 +16,12 @@ run() { srun -n 1 -c "$OMP_NUM_THREADS" ./bin/dnastor_omp --synthetic-mb "$MB" "
 
 for r in $(seq "$REPS"); do
   for INDEL in 0 0.00025 0.0005 0.001 0.002 0.004; do
-    run --p-ins "$INDEL" --p-del "$INDEL" --csv results/e6_indel.csv --label "e6-indel"
+    run --p-ins "$INDEL" --p-del "$INDEL" --csv "$RES/e6_indel.csv" --label "e6-indel"
   done
   for SUB in 0.001 0.005 0.01 0.02 0.03; do
-    run --p-sub "$SUB" --csv results/e6_sub.csv --label "e6-sub"
+    run --p-sub "$SUB" --csv "$RES/e6_sub.csv" --label "e6-sub"
   done
   for COV in 1 2 3 5 8 10 15 20; do
-    run --coverage "$COV" --csv results/e7_coverage.csv --label "e7-coverage"
+    run --coverage "$COV" --csv "$RES/e7_coverage.csv" --label "e7-coverage"
   done
 done

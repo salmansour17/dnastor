@@ -17,13 +17,13 @@ for N in 1 2 4 8 16 32 64 128; do
   NODES=$(( N > PER_NODE ? 2 : 1 ))
   for r in $(seq "$REPS"); do
     srun -N "$NODES" -n "$N" -c 1 ./bin/dnastor_mpi --synthetic-mb "$MB" \
-      --csv results/e2_strong_mpi.csv --label "e2-mpi-${NODES}node"
+      --csv "$RES/e2_strong_mpi.csv" --label "e2-mpi-${NODES}node"
   done
 done
 # E4: same 32 ranks spread over two nodes
 for r in $(seq "$REPS"); do
   srun -N 2 -n 32 --ntasks-per-node=16 -c 1 ./bin/dnastor_mpi --synthetic-mb "$MB" \
-    --csv results/e4_nodes.csv --label "e4-2node-16pn"
+    --csv "$RES/e4_nodes.csv" --label "e4-2node-16pn"
   srun -N 1 -n 32 -c 1 ./bin/dnastor_mpi --synthetic-mb "$MB" \
-    --csv results/e4_nodes.csv --label "e4-1node-32pn"
+    --csv "$RES/e4_nodes.csv" --label "e4-1node-32pn"
 done

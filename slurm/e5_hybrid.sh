@@ -16,6 +16,6 @@ for T in 1 2 4 8 16 32; do
   [ "$R" -ge 2 ] || break
   for r in $(seq "$REPS"); do
     OMP_NUM_THREADS=$T srun -N 2 -n "$R" --ntasks-per-node=$(( R / 2 )) -c "$T" \
-      ./bin/dnastor_hybrid --synthetic-mb "$MB" --csv results/e5_hybrid.csv --label "e5-${R}x${T}-${OMP_SCHEDULE}"
+      ./bin/dnastor_hybrid --synthetic-mb "$MB" --csv "$RES/e5_hybrid.csv" --label "e5-${R}x${T}-${OMP_SCHEDULE}"
   done
 done

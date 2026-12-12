@@ -15,6 +15,6 @@ for N in 1 2 4 8 16 32 64 128; do
   NODES=$(( N > PER_NODE ? 2 : 1 ))
   for r in $(seq "$REPS"); do
     srun -N "$NODES" -n "$N" -c 1 ./bin/dnastor_mpi --synthetic-mb $(( N * MB_PER_RANK )) \
-      --csv results/e3_weak_mpi.csv --label "e3-weak-${MB_PER_RANK}MiBpr"
+      --csv "$RES/e3_weak_mpi.csv" --label "e3-weak-${MB_PER_RANK}MiBpr"
   done
 done

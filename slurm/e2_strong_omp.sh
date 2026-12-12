@@ -15,6 +15,6 @@ for T in 1 2 4 8 16 32 64 128; do
   [ "$T" -le "$SLURM_CPUS_PER_TASK" ] || break
   for r in $(seq "$REPS"); do
     OMP_NUM_THREADS=$T srun -n 1 -c "$T" ./bin/dnastor_omp --synthetic-mb "$MB" \
-      --csv results/e2_strong_omp.csv --label "e2-omp-${OMP_SCHEDULE}"
+      --csv "$RES/e2_strong_omp.csv" --label "e2-omp-${OMP_SCHEDULE}"
   done
 done

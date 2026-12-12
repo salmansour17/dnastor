@@ -10,6 +10,6 @@
 source slurm/common.sh
 for MB in 1 2 4; do
   for r in $(seq "$REPS"); do
-    ./bin/dnastor_serial --synthetic-mb "$MB" --csv results/e1_baseline.csv --label "e1-${MB}MiB"
+    ./bin/dnastor_serial --synthetic-mb "$MB" --csv "$RES/e1_baseline.csv" --label "e1-${MB}MiB"
   done
 done
