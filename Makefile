@@ -12,7 +12,7 @@ CC      ?= gcc
 MPICC   ?= mpicc
 OPT     ?= -O3 -march=native
 GIT_HASH := $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
-CFLAGS  = $(OPT) -std=gnu11 -Wall -Wextra -D_FILE_OFFSET_BITS=64 -DGIT_HASH=\"$(GIT_HASH)\"
+CFLAGS  = $(OPT) -std=gnu11 -Wall -Wextra -Wno-unknown-pragmas -D_FILE_OFFSET_BITS=64 -DGIT_HASH=\"$(GIT_HASH)\"
 LDLIBS  = -lm
 
 SRC  = src/main.c src/rs.c src/codec.c src/channel.c src/dataset.c

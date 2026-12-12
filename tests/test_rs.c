@@ -91,6 +91,38 @@ static void test_determinism(void) {
     printf("channel  deterministic for a fixed (seed, oligo, copy)\n");
 }
 
+/* The optimized repair (dedup) must give exactly the same answer as the naive
+ * search for every read, with no more decodes. Reads come from the real channel
+ * with high indel rates, so many need repair and some cannot be repaired. */
+static void test_repair_modes(void) {
+    codec_init(12);
+    const int L = codec_bases(), N = 3000;
+    uint8_t payload[PAYLOAD_BYTES], bases[MAX_BASES], read[MAX_READ];
+    uint8_t p_naive[PAYLOAD_BYTES], p_dedup[PAYLOAD_BYTES];
+    rng_t r = rng_stream(3, 0, 0);
+    long att_naive = 0, att_dedup = 0;
+    int same = 0, repaired = 0, failed = 0;
+    for (int i = 0; i < N; i++) {
+        for (int k = 0; k < PAYLOAD_BYTES; k++) payload[k] = (uint8_t)rng_next(&r);
+        encode_oligo((uint32_t)i, payload, bases);
+        int len = channel_read(9, (uint64_t)i, 0, bases, L, 0.005, 0.003, 0.003, read);
+        uint32_t i_naive = 0, i_dedup = 0;
+        codec_set_repair_mode(0);
+        int s_naive = decode_read(read, len, 1, N, &i_naive, p_naive, &att_naive);
+        codec_set_repair_mode(1);
+        int s_dedup = decode_read(read, len, 1, N, &i_dedup, p_dedup, &att_dedup);
+        if (s_naive == s_dedup && (s_naive == RD_FAIL ||
+            (i_naive == i_dedup && !memcmp(p_naive, p_dedup, PAYLOAD_BYTES)))) same++;
+        repaired += (s_naive == RD_REPAIRED);
+        failed += (s_naive == RD_FAIL);
+    }
+    CHECK(same == N, "repair modes disagree on %d of %d reads", N - same, N);
+    CHECK(att_dedup <= att_naive, "dedup used more decodes (%ld) than naive (%ld)", att_dedup, att_naive);
+    CHECK(repaired > 0, "no read needed repair, so the test proves nothing");
+    printf("repair   naive == dedup on %d/%d reads (%d repaired, %d failed); decodes %ld -> %ld (%.1f%% fewer)\n",
+           same, N, repaired, failed, att_naive, att_dedup, 100.0 * (att_naive - att_dedup) / (double)att_naive);
+}
+
 int main(void) {
     rs_init();
     test_rs_roundtrip(8, 2000);
@@ -99,6 +131,7 @@ int main(void) {
     test_codec(12);
     test_codec(8);
     test_determinism();
+    test_repair_modes();
     printf(failures ? "\n%d test(s) FAILED\n" : "\nall tests passed\n", failures);
     return failures ? 1 : 0;
 }
