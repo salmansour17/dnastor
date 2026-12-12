@@ -5,6 +5,7 @@
 #   make hybrid   MPI + OpenMP (main configuration)
 #   make all      all four
 #   make test     unit tests + small end-to-end checks
+#   make profile  serial build with gprof instrumentation (-pg), for E11
 #
 # Override the compilers if needed: make hybrid MPICC=mpiicc
 
@@ -18,7 +19,7 @@ LDLIBS  = -lm
 SRC  = src/main.c src/rs.c src/codec.c src/channel.c src/dataset.c
 HDR  = $(wildcard src/*.h)
 
-.PHONY: all serial omp mpi hybrid test clean flags
+.PHONY: all serial omp mpi hybrid test profile clean flags
 
 all: serial omp mpi hybrid bin/gen_field
 
@@ -41,6 +42,12 @@ bin/dnastor_mpi: $(SRC) $(HDR) | bin
 
 bin/dnastor_hybrid: $(SRC) $(HDR) | bin
 	$(MPICC) $(CFLAGS) -DUSE_MPI -fopenmp -o $@ $(SRC) $(LDLIBS)
+
+profile: bin/dnastor_prof
+
+# -O2 rather than -O3 so the hot functions stay visible to gprof
+bin/dnastor_prof: $(SRC) $(HDR) | bin
+	$(CC) -O2 -pg -fno-omit-frame-pointer -std=gnu11 -Wall -Wextra -Wno-unknown-pragmas -D_FILE_OFFSET_BITS=64 -DGIT_HASH=\"$(GIT_HASH)\" -o $@ $(SRC) $(LDLIBS)
 
 bin/gen_field: src/gen_field.c src/dataset.c src/dataset.h | bin
 	$(CC) $(CFLAGS) -o $@ src/gen_field.c src/dataset.c $(LDLIBS)
