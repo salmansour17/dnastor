@@ -179,6 +179,52 @@ def sensitivity():
         save(fig, name.replace(".csv", ".png"))
 
 
+def optimization():
+    """E9: naive vs dedup repair, same input. Decodes and time, median of repetitions."""
+    rows = load("e9_optimization.csv")
+    if not rows:
+        return
+    m = median_by(rows, "label")
+    labels = [k[0] for k in m]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4))
+    a1.bar(labels, [v["t_decode_max"] for v in m.values()], color=["#9aa5b8" if "naive" in l else "#16804f" for l in labels])
+    a1.set_ylabel("decode time (s)"); a1.set_title("E9 repair search: decode time")
+    a2.bar(labels, [v["rs_attempts"] / 1e6 for v in m.values()], color=["#9aa5b8" if "naive" in l else "#16804f" for l in labels])
+    a2.set_ylabel("Reed-Solomon decodes (millions)"); a2.set_title("E9 repair search: work")
+    for a in (a1, a2):
+        a.tick_params(axis="x", rotation=20)
+    save(fig, "e9_optimization.png")
+    for where in ("serial", "omp16"):
+        n, d = m.get((f"e9-{where}-naive",)), m.get((f"e9-{where}-dedup",))
+        if n and d:
+            same = n["fingerprint_out"] == d["fingerprint_out"] and n["reads_repaired"] == d["reads_repaired"]
+            summary.append(f"| E9 optimization ({where}) | {d['input_mib']:g} MiB | naive vs dedup | "
+                           f"{n['t_total']:.2f} s vs {d['t_total']:.2f} s | decode {100*(1-d['t_decode_max']/n['t_decode_max']):.0f}% faster, "
+                           f"{100*(1-d['rs_attempts']/n['rs_attempts']):.0f}% fewer decodes, same output: {'yes' if same else 'NO'} | {d['n_reps']:.0f} |")
+
+
+def io():
+    """E10: write bandwidth of each output method against the number of ranks."""
+    rows = load("e10_io.csv")
+    if not rows:
+        return
+    groups = defaultdict(list)
+    for r in rows:
+        groups[(r["output_mib"], r["io_mode"], r["ranks"])].append(r["mib_per_s"])
+    sizes = sorted({k[0] for k in groups})
+    fig, axes = plt.subplots(1, len(sizes), figsize=(5 * len(sizes), 4), squeeze=False)
+    for ax, size in zip(axes[0], sizes):
+        for mode, color in [("collective", "#2559c4"), ("independent", "#16804f"), ("gather", "#c7362d"), ("posix", "#4e5377")]:
+            pts = sorted((k[2], st.median(v)) for k, v in groups.items() if k[0] == size and k[1] == mode)
+            if pts:
+                ax.plot([p[0] for p in pts], [p[1] for p in pts], "o-", color=color, label=mode)
+                for ranks, bw in pts:
+                    summary.append(f"| E10 output write | {size:g} MiB | {mode}, {ranks:g} rank(s) | n/a | {bw:.0f} MiB/s | {len(groups[(size, mode, ranks)])} |")
+        ax.set_xscale("log", base=2); ax.set_xlabel("MPI ranks"); ax.set_ylabel("write bandwidth (MiB/s)")
+        ax.set_title(f"E10 writing {size:g} MiB"); ax.legend()
+    save(fig, "e10_io.png")
+
+
 if __name__ == "__main__":
     baseline()
     strong("e2_strong_omp.csv", "threads", "E2 OpenMP strong scaling", "e2_strong_omp.png", "OpenMP threads (1 rank)")
@@ -187,11 +233,15 @@ if __name__ == "__main__":
     bars("e4_nodes.csv", "label", "E4 one vs two nodes", "e4_nodes.png", "placement")
     bars("e5_hybrid.csv", "label", "E5 ranks x threads", "e5_hybrid.png", "configuration")
     bars("e8_schedule.csv", "schedule", "E8 OpenMP schedule", "e8_schedule.png", "OMP_SCHEDULE")
+    strong("e2b_physical_omp.csv", "threads", "E2b OpenMP, one thread per core", "e2b_physical_omp.png", "OpenMP threads, physical cores")
+    strong("e2b_physical_mpi.csv", "ranks", "E2b MPI, one rank per core", "e2b_physical_mpi.png", "MPI ranks, physical cores")
     sensitivity()
+    optimization()
+    io()
     if summary:
         out = RES / "summary.md"
         out.write_text("| Experiment | Input | Resources | Time (median) | Notes | Reps |\n|---|---|---|---|---|---|\n"
                        + "\n".join(summary) + "\n")
         print("wrote", out)
     else:
-        print("no results/*.csv found yet")
+        print(f"no CSV files found in {RES}")
