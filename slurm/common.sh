@@ -5,6 +5,10 @@ source env/modules.sh            # before set -u: module scripts use unset varia
 set -euo pipefail
 export OMP_PLACES=cores
 export OMP_PROC_BIND=close
+# OpenMPI transport for SciTech, as recommended by the cluster administrator:
+# avoids segmentation faults when MPI ranks span more than one node.
+export OMPI_MCA_pml=ob1
+export OMPI_MCA_btl=self,vader,tcp
 REPS=${REPS:-3}
 # CSV results go to $RES. The final campaign keeps them apart from the first
 # runs in results/ (whose CSVs have one column fewer). Override with RESULTS=...
