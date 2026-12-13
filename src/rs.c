@@ -3,6 +3,12 @@
  * Decoder: syndromes -> Berlekamp-Massey (error locator) -> Chien search
  * (error positions) -> Forney (error values) -> syndrome re-check.
  * Polynomials inside the decoder are stored lowest degree first.
+ *
+ * Field multiplication (96% of the run is in rs_decode, nearly all of it
+ * multiplications) uses a full 256 x 256 product table: one load, no branches.
+ * Build with -DGF_LOGEXP for the earlier log/exp version (two zero tests, three
+ * loads and an add per product); both give exactly the same results, which is
+ * how experiment E12 measures this optimization.
  */
 #include <string.h>
 #include "rs.h"
@@ -10,6 +16,9 @@
 
 static uint8_t gf_exp[512];
 static uint8_t gf_log[256];
+#ifndef GF_LOGEXP
+static uint8_t gf_mul_tab[256][256];      /* gf_mul_tab[a][b] = a * b in GF(2^8), 64 KB */
+#endif
 
 void rs_init(void) {
     int x = 1;
@@ -21,12 +30,21 @@ void rs_init(void) {
     }
     for (int i = 255; i < 512; i++) gf_exp[i] = gf_exp[i - 255];
     gf_log[0] = 0; /* never used: mul/div test for zero first */
+#ifndef GF_LOGEXP
+    for (int a = 0; a < 256; a++)
+        for (int b = 0; b < 256; b++)
+            gf_mul_tab[a][b] = (a && b) ? gf_exp[gf_log[a] + gf_log[b]] : 0;
+#endif
 }
 
+#ifdef GF_LOGEXP
 static inline uint8_t gf_mul(uint8_t a, uint8_t b) {
     if (!a || !b) return 0;
     return gf_exp[gf_log[a] + gf_log[b]];
 }
+#else
+static inline uint8_t gf_mul(uint8_t a, uint8_t b) { return gf_mul_tab[a][b]; }
+#endif
 
 static inline uint8_t gf_div(uint8_t a, uint8_t b) {
     if (!a) return 0;
@@ -66,17 +84,28 @@ void rs_encode(const uint8_t *msg, int k, const uint8_t *gen, int nsym, uint8_t 
     memcpy(cw, msg, (size_t)k); /* the division overwrote the message part */
 }
 
-/* Evaluate a highest-degree-first polynomial (the codeword) at x. */
+/* Evaluate a highest-degree-first polynomial (the codeword) at x. With the
+ * product table, multiplying by the fixed x is a look-up in one 256-byte row. */
 static inline uint8_t eval_hi(const uint8_t *p, int n, uint8_t x) {
     uint8_t y = p[0];
+#ifdef GF_LOGEXP
     for (int i = 1; i < n; i++) y = gf_mul(y, x) ^ p[i];
+#else
+    const uint8_t *mx = gf_mul_tab[x];
+    for (int i = 1; i < n; i++) y = mx[y] ^ p[i];
+#endif
     return y;
 }
 
 /* Evaluate a lowest-degree-first polynomial of degree deg at x. */
 static inline uint8_t eval_lo(const uint8_t *p, int deg, uint8_t x) {
     uint8_t y = p[deg];
+#ifdef GF_LOGEXP
     for (int i = deg - 1; i >= 0; i--) y = gf_mul(y, x) ^ p[i];
+#else
+    const uint8_t *mx = gf_mul_tab[x];
+    for (int i = deg - 1; i >= 0; i--) y = mx[y] ^ p[i];
+#endif
     return y;
 }
 
