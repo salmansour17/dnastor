@@ -225,6 +225,32 @@ def io():
     save(fig, "e10_io.png")
 
 
+def ladder():
+    """E12: original, + dedup repair, + product-table arithmetic. Decode time and speedup."""
+    rows = load("e12_ladder.csv")
+    if not rows:
+        return
+    m = median_by(rows, "label")
+    names = {"v0": "original", "v1": "+ dedup repair", "v2": "+ product table"}
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    for ax, where in zip(axes, ("serial", "omp16")):
+        keys = [f"e12-{where}-{v}" for v in ("v0", "v1", "v2") if (f"e12-{where}-{v}",) in m]
+        if not keys:
+            continue
+        vals = [m[(k,)]["t_total"] for k in keys]
+        ax.bar([names[k[-2:]] for k in keys], vals, color=["#9aa5b8", "#2559c4", "#16804f"][:len(keys)])
+        for i, v in enumerate(vals):
+            ax.text(i, v, f"{vals[0] / v:.2f}x", ha="center", va="bottom", fontsize=9)
+        ax.set_ylabel("total time (s), median"); ax.set_title(f"E12 {'1 core, 2 MiB' if where == 'serial' else '16 cores, 8 MiB'}")
+        v0 = m[(keys[0],)]
+        for k in keys:
+            v = m[(k,)]
+            same = v["fingerprint_out"] == v0["fingerprint_out"] and v["reads_repaired"] == v0["reads_repaired"]
+            summary.append(f"| E12 ladder ({where}) | {v['input_mib']:g} MiB | {names[k[-2:]]} | {v['t_total']:.2f} s | "
+                           f"{v0['t_total'] / v['t_total']:.2f}x vs original, decode {v['t_decode_max']:.2f} s, same output: {'yes' if same else 'NO'} | {v['n_reps']:.0f} |")
+    save(fig, "e12_ladder.png")
+
+
 if __name__ == "__main__":
     baseline()
     strong("e2_strong_omp.csv", "threads", "E2 OpenMP strong scaling", "e2_strong_omp.png", "OpenMP threads (1 rank)")
@@ -237,6 +263,7 @@ if __name__ == "__main__":
     strong("e2b_physical_mpi.csv", "ranks", "E2b MPI, one rank per core", "e2b_physical_mpi.png", "MPI ranks, physical cores")
     sensitivity()
     optimization()
+    ladder()
     io()
     if summary:
         out = RES / "summary.md"

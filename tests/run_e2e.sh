@@ -7,6 +7,7 @@
 #   4. repair modes       -> naive and dedup repair give identical results
 #   5. output file        -> the decoded file equals the input, for every
 #                            output mode of every build
+#   6. field arithmetic   -> product-table and log/exp builds give identical results
 set -eu
 cd "$(dirname "$0")/.."
 BIN=bin
@@ -58,5 +59,14 @@ for b in mpi hybrid; do
     check_file "$b output, --io $io" "$TMP/$b-$io.bin"
   done
 done
+
+echo "== 6. product-table and log/exp field arithmetic give the same result"
+if [ -x "$BIN/dnastor_serial_gflog" ]; then
+  $BIN/dnastor_serial_gflog --synthetic-mb 0.25 --coverage 5 --p-ins 0.002 --p-del 0.002 > "$TMP/gflog.txt"
+  stats "$TMP/gflog.txt" > "$TMP/gflog.ref"
+  if cmp -s "$TMP/s.ref" "$TMP/gflog.ref"; then echo "ok   table == log/exp"; else echo "FAIL table != log/exp"; diff "$TMP/s.ref" "$TMP/gflog.ref" || true; fail=1; fi
+else
+  echo "skipped (build bin/dnastor_serial_gflog with make gflog)"
+fi
 
 [ $fail -eq 0 ] && echo "all end-to-end checks passed" || { echo "end-to-end checks FAILED"; exit 1; }

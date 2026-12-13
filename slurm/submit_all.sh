@@ -11,9 +11,9 @@ declare -A JOBS=(
   [e1]=slurm/e1_baseline.sh        [e2_omp]=slurm/e2_strong_omp.sh   [e2_mpi]=slurm/e2_strong_mpi.sh
   [e2b]=slurm/e2b_physical_cores.sh [e3]=slurm/e3_weak_mpi.sh        [e5]=slurm/e5_hybrid.sh
   [e6e7]=slurm/e6_e7_sensitivity.sh [e8]=slurm/e8_schedule.sh       [e9]=slurm/e9_optimization.sh
-  [e10]=slurm/e10_io.sh            [e11]=slurm/e11_profile.sh
+  [e10]=slurm/e10_io.sh            [e11]=slurm/e11_profile.sh      [e12]=slurm/e12_optimization_ladder.sh
 )
-ALL=(e1 e2_omp e2_mpi e2b e3 e5 e6e7 e8 e9 e10 e11)
+ALL=(e1 e2_omp e2_mpi e2b e3 e5 e6e7 e8 e9 e10 e11 e12)
 WANT=("$@"); [ ${#WANT[@]} -gt 0 ] || WANT=("${ALL[@]}")
 for k in "${WANT[@]}"; do
   [ -n "${JOBS[$k]:-}" ] || { echo "Unknown experiment '$k'. Names: ${ALL[*]}"; exit 1; }
