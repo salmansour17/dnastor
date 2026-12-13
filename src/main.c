@@ -225,10 +225,21 @@ static const char *mode_name(void) {
 #endif
 }
 
+/* Push a written stdio file from the page cache to the storage device, so the
+ * time measured is a real write and not a copy into memory. 1 on success. */
+static int flush_to_disk(FILE *f) {
+    if (fflush(f) != 0) return 0;
+#ifdef HAVE_POSIX
+    if (fsync(fileno(f)) != 0) return 0;
+#endif
+    return 1;
+}
+
 /* Write this rank's block [b0, b0 + nbytes) of an output file of `total` bytes.
  *   collective   MPI_File_write_at_all: ranks write together, MPI may merge requests
  *   independent  MPI_File_write_at: every rank writes on its own
- *   gather       MPI_Gatherv to rank 0, which writes the whole file with fwrite */
+ *   gather       MPI_Gatherv to rank 0, which writes the whole file with fwrite
+ * Every mode syncs the file to storage before returning. */
 static void write_block(const char *path, int io_mode, const uint8_t *buf, size_t nbytes, uint64_t b0, uint64_t total) {
 #ifdef USE_MPI
     check_int(nbytes, "output block");
@@ -250,7 +261,7 @@ static void write_block(const char *path, int io_mode, const uint8_t *buf, size_
         MPI_Gatherv(buf, n, MPI_BYTE, all, cnt, dsp, MPI_BYTE, 0, MPI_COMM_WORLD);
         if (g_rank == 0) {
             FILE *f = fopen(path, "wb");
-            ok = f && fwrite(all, 1, (size_t)total, f) == (size_t)total;
+            ok = f && fwrite(all, 1, (size_t)total, f) == (size_t)total && flush_to_disk(f);
             if (f) fclose(f);
             free(all); free(cnt); free(dsp);
         }
@@ -259,18 +270,25 @@ static void write_block(const char *path, int io_mode, const uint8_t *buf, size_
         return;
     }
     MPI_File fh;
-    if (MPI_File_open(MPI_COMM_WORLD, path, MPI_MODE_CREATE | MPI_MODE_WRONLY, MPI_INFO_NULL, &fh) != MPI_SUCCESS)
-        die("cannot open output file");
+    int rc = MPI_File_open(MPI_COMM_WORLD, path, MPI_MODE_CREATE | MPI_MODE_WRONLY, MPI_INFO_NULL, &fh);
+    if (rc != MPI_SUCCESS) {
+        char why[MPI_MAX_ERROR_STRING];
+        int len = 0;
+        MPI_Error_string(rc, why, &len);
+        fprintf(stderr, "dnastor: rank %d cannot open output file %s: %s\n", g_rank, path, why);
+        finish(1);
+    }
     MPI_File_set_size(fh, (MPI_Offset)total);        /* drop any old, longer contents */
     if (io_mode == IO_INDEPENDENT)
         MPI_File_write_at(fh, (MPI_Offset)b0, buf, (int)nbytes, MPI_BYTE, MPI_STATUS_IGNORE);
     else
         MPI_File_write_at_all(fh, (MPI_Offset)b0, buf, (int)nbytes, MPI_BYTE, MPI_STATUS_IGNORE);
+    MPI_File_sync(fh);                                /* to storage, not only the page cache */
     MPI_File_close(&fh);
 #else
     (void)io_mode; (void)b0; (void)total;
     FILE *f = fopen(path, "wb");
-    if (!f || fwrite(buf, 1, nbytes, f) != nbytes) die("cannot write output file");
+    if (!f || fwrite(buf, 1, nbytes, f) != nbytes || !flush_to_disk(f)) die("cannot write output file");
     fclose(f);
 #endif
 }
