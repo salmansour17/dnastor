@@ -12,13 +12,15 @@
 #   gather       MPI_Gatherv to rank 0, then one POSIX fwrite
 #   posix        serial build, one process, one fwrite (reference)
 # --io-bench skips the DNA pipeline and times only the write, so large files are cheap to test.
-# Files go to $IO_DIR (default: $SCRATCH if the cluster sets it, else $HOME) and are deleted after.
+# Files go to $IO_DIR (default: $HOME) and are deleted after. The folder must be on a file
+# system shared by all nodes: on SciTech, /scratch ($SCRATCH) is a separate local disk on each
+# node, so ranks placed on another node than the batch script cannot see the folder.
 # Every run writes its own file name: on a network file system, deleting a file and
 # recreating it under the same name straight away can fail. Each write is synced to
 # storage before the clock stops, so the bandwidth is not just the page cache.
 # A failed run is reported and the campaign goes on with the next one.
 source slurm/common.sh
-DIR=${IO_DIR:-${SCRATCH:-$HOME}}/dnastor_io_${SLURM_JOB_ID:-local}
+DIR=${IO_DIR:-$HOME}/dnastor_io_${SLURM_JOB_ID:-local}
 mkdir -p "$DIR"
 trap 'rm -rf "$DIR"' EXIT
 PER_NODE=${SLURM_NTASKS_PER_NODE:-$SLURM_NTASKS}
