@@ -1,0 +1,55 @@
+job 45217 on fortran, REPS=3, results in results/final
+dnastor serial | 1 rank(s) x 1 thread(s) | schedule none | commit 61107ed
+input   1.00 MiB, 43691 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   437888 total: 373654 clean, 59897 repaired, 4337 failed | RS decode attempts 7309811
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint 4c4783bb1de2114d
+encode  GC 0.502, longest homopolymer 10 (sample of rank 0)
+time    total 10.360 s | read 0.002 encode 0.009 channel 0.147 shuffle 0.000 decode 10.175 route 0.000 vote 0.026 write 0.000 | decode imbalance 1.00 | peak RSS 120 MiB/rank
+dnastor serial | 1 rank(s) x 1 thread(s) | schedule none | commit 61107ed
+input   1.00 MiB, 43691 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   437888 total: 373654 clean, 59897 repaired, 4337 failed | RS decode attempts 7309811
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint 4c4783bb1de2114d
+encode  GC 0.502, longest homopolymer 10 (sample of rank 0)
+time    total 10.397 s | read 0.003 encode 0.009 channel 0.145 shuffle 0.000 decode 10.216 route 0.000 vote 0.024 write 0.000 | decode imbalance 1.00 | peak RSS 120 MiB/rank
+dnastor serial | 1 rank(s) x 1 thread(s) | schedule none | commit 61107ed
+input   1.00 MiB, 43691 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   437888 total: 373654 clean, 59897 repaired, 4337 failed | RS decode attempts 7309811
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint 4c4783bb1de2114d
+encode  GC 0.502, longest homopolymer 10 (sample of rank 0)
+time    total 10.363 s | read 0.003 encode 0.009 channel 0.147 shuffle 0.000 decode 10.181 route 0.000 vote 0.024 write 0.000 | decode imbalance 1.00 | peak RSS 120 MiB/rank
+dnastor serial | 1 rank(s) x 1 thread(s) | schedule none | commit 61107ed
+input   2.00 MiB, 87382 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   875295 total: 746730 clean, 119830 repaired, 8735 failed | RS decode attempts 14671917
+result  MISMATCH | oligos lost 2 (0.0023%) | bytes wrong 48 | fingerprint 66063bcea6dd5f7d
+encode  GC 0.508, longest homopolymer 9 (sample of rank 0)
+time    total 20.890 s | read 0.005 encode 0.018 channel 0.291 shuffle 0.000 decode 20.524 route 0.000 vote 0.051 write 0.000 | decode imbalance 1.00 | peak RSS 239 MiB/rank
+dnastor serial | 1 rank(s) x 1 thread(s) | schedule none | commit 61107ed
+input   2.00 MiB, 87382 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   875295 total: 746730 clean, 119830 repaired, 8735 failed | RS decode attempts 14671917
+result  MISMATCH | oligos lost 2 (0.0023%) | bytes wrong 48 | fingerprint 66063bcea6dd5f7d
+encode  GC 0.508, longest homopolymer 9 (sample of rank 0)
+time    total 20.908 s | read 0.005 encode 0.018 channel 0.294 shuffle 0.000 decode 20.539 route 0.000 vote 0.051 write 0.000 | decode imbalance 1.00 | peak RSS 238 MiB/rank
+dnastor serial | 1 rank(s) x 1 thread(s) | schedule none | commit 61107ed
+input   2.00 MiB, 87382 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   875295 total: 746730 clean, 119830 repaired, 8735 failed | RS decode attempts 14671917
+result  MISMATCH | oligos lost 2 (0.0023%) | bytes wrong 48 | fingerprint 66063bcea6dd5f7d
+encode  GC 0.508, longest homopolymer 9 (sample of rank 0)
+time    total 20.941 s | read 0.005 encode 0.018 channel 0.297 shuffle 0.000 decode 20.567 route 0.000 vote 0.053 write 0.000 | decode imbalance 1.00 | peak RSS 235 MiB/rank
+dnastor serial | 1 rank(s) x 1 thread(s) | schedule none | commit 61107ed
+input   4.00 MiB, 174763 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   1747727 total: 1491484 clean, 238834 repaired, 17409 failed | RS decode attempts 29343818
+result  MISMATCH | oligos lost 6 (0.0034%) | bytes wrong 143 | fingerprint da0a5b454548d788
+encode  GC 0.509, longest homopolymer 8 (sample of rank 0)
+time    total 42.173 s | read 0.010 encode 0.037 channel 0.595 shuffle 0.000 decode 41.422 route 0.000 vote 0.106 write 0.000 | decode imbalance 1.00 | peak RSS 482 MiB/rank
+dnastor serial | 1 rank(s) x 1 thread(s) | schedule none | commit 61107ed
+input   4.00 MiB, 174763 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   1747727 total: 1491484 clean, 238834 repaired, 17409 failed | RS decode attempts 29343818
+result  MISMATCH | oligos lost 6 (0.0034%) | bytes wrong 143 | fingerprint da0a5b454548d788
+encode  GC 0.509, longest homopolymer 8 (sample of rank 0)
+time    total 41.995 s | read 0.010 encode 0.036 channel 0.580 shuffle 0.000 decode 41.259 route 0.000 vote 0.108 write 0.000 | decode imbalance 1.00 | peak RSS 480 MiB/rank
+dnastor serial | 1 rank(s) x 1 thread(s) | schedule none | commit 61107ed
+input   4.00 MiB, 174763 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   1747727 total: 1491484 clean, 238834 repaired, 17409 failed | RS decode attempts 29343818
+result  MISMATCH | oligos lost 6 (0.0034%) | bytes wrong 143 | fingerprint da0a5b454548d788
+encode  GC 0.509, longest homopolymer 8 (sample of rank 0)
+time    total 41.982 s | read 0.010 encode 0.036 channel 0.571 shuffle 0.000 decode 41.265 route 0.000 vote 0.099 write 0.000 | decode imbalance 1.00 | peak RSS 482 MiB/rank

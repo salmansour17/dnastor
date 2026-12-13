@@ -1,0 +1,124 @@
+job 45222 on fortran,julia, REPS=3, results in results/final
+dnastor hybrid | 64 rank(s) x 1 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.507, longest homopolymer 9 (sample of rank 0)
+time    total 2.333 s | read 0.001 encode 0.003 channel 0.035 shuffle 0.174 decode 2.112 route 0.335 vote 0.009 write 0.000 | decode imbalance 1.09 | peak RSS 56 MiB/rank
+dnastor hybrid | 64 rank(s) x 1 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.507, longest homopolymer 9 (sample of rank 0)
+time    total 2.329 s | read 0.001 encode 0.002 channel 0.035 shuffle 0.165 decode 2.111 route 0.327 vote 0.008 write 0.000 | decode imbalance 1.09 | peak RSS 56 MiB/rank
+dnastor hybrid | 64 rank(s) x 1 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.507, longest homopolymer 9 (sample of rank 0)
+time    total 2.380 s | read 0.001 encode 0.002 channel 0.036 shuffle 0.177 decode 2.151 route 0.374 vote 0.008 write 0.000 | decode imbalance 1.11 | peak RSS 56 MiB/rank
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+dnastor hybrid | 32 rank(s) x 2 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.505, longest homopolymer 9 (sample of rank 0)
+time    total 3.437 s | read 0.001 encode 0.002 channel 0.034 shuffle 1.106 decode 2.105 route 1.103 vote 0.009 write 0.000 | decode imbalance 1.08 | peak RSS 96 MiB/rank
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+dnastor hybrid | 32 rank(s) x 2 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.505, longest homopolymer 9 (sample of rank 0)
+time    total 3.468 s | read 0.001 encode 0.003 channel 0.035 shuffle 1.109 decode 2.091 route 1.148 vote 0.009 write 0.000 | decode imbalance 1.07 | peak RSS 96 MiB/rank
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+dnastor hybrid | 32 rank(s) x 2 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.505, longest homopolymer 9 (sample of rank 0)
+time    total 3.455 s | read 0.001 encode 0.002 channel 0.034 shuffle 1.068 decode 2.092 route 1.211 vote 0.009 write 0.000 | decode imbalance 1.07 | peak RSS 96 MiB/rank
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+dnastor hybrid | 16 rank(s) x 4 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.506, longest homopolymer 9 (sample of rank 0)
+time    total 2.429 s | read 0.001 encode 0.004 channel 0.036 shuffle 0.272 decode 2.099 route 0.378 vote 0.018 write 0.000 | decode imbalance 1.07 | peak RSS 172 MiB/rank
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+dnastor hybrid | 16 rank(s) x 4 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.506, longest homopolymer 9 (sample of rank 0)
+time    total 2.445 s | read 0.001 encode 0.003 channel 0.036 shuffle 0.291 decode 2.099 route 0.372 vote 0.018 write 0.000 | decode imbalance 1.07 | peak RSS 172 MiB/rank
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+dnastor hybrid | 16 rank(s) x 4 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.506, longest homopolymer 9 (sample of rank 0)
+time    total 2.532 s | read 0.001 encode 0.003 channel 0.035 shuffle 0.157 decode 2.104 route 0.265 vote 0.018 write 0.000 | decode imbalance 1.07 | peak RSS 172 MiB/rank
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+dnastor hybrid | 8 rank(s) x 8 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.502, longest homopolymer 10 (sample of rank 0)
+time    total 2.399 s | read 0.003 encode 0.004 channel 0.036 shuffle 0.184 decode 2.118 route 0.282 vote 0.035 write 0.000 | decode imbalance 1.07 | peak RSS 324 MiB/rank
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+dnastor hybrid | 8 rank(s) x 8 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.502, longest homopolymer 10 (sample of rank 0)
+time    total 2.380 s | read 0.003 encode 0.003 channel 0.035 shuffle 0.175 decode 2.121 route 0.283 vote 0.034 write 0.000 | decode imbalance 1.07 | peak RSS 324 MiB/rank
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+dnastor hybrid | 8 rank(s) x 8 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.502, longest homopolymer 10 (sample of rank 0)
+time    total 2.403 s | read 0.003 encode 0.003 channel 0.036 shuffle 0.194 decode 2.121 route 0.289 vote 0.034 write 0.000 | decode imbalance 1.07 | peak RSS 323 MiB/rank
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 1). Job step may never run.
+dnastor hybrid | 4 rank(s) x 16 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.508, longest homopolymer 9 (sample of rank 0)
+time    total 2.513 s | read 0.005 encode 0.004 channel 0.036 shuffle 0.268 decode 2.111 route 0.303 vote 0.063 write 0.000 | decode imbalance 1.05 | peak RSS 627 MiB/rank
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 1). Job step may never run.
+dnastor hybrid | 4 rank(s) x 16 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.508, longest homopolymer 9 (sample of rank 0)
+time    total 2.490 s | read 0.005 encode 0.005 channel 0.036 shuffle 0.244 decode 2.114 route 0.290 vote 0.064 write 0.000 | decode imbalance 1.06 | peak RSS 627 MiB/rank
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 1). Job step may never run.
+dnastor hybrid | 4 rank(s) x 16 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.508, longest homopolymer 9 (sample of rank 0)
+time    total 2.486 s | read 0.006 encode 0.004 channel 0.036 shuffle 0.239 decode 2.106 route 0.264 vote 0.064 write 0.000 | decode imbalance 1.05 | peak RSS 630 MiB/rank
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 1). Job step may never run.
+dnastor hybrid | 2 rank(s) x 32 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.509, longest homopolymer 8 (sample of rank 0)
+time    total 2.772 s | read 0.011 encode 0.005 channel 0.037 shuffle 0.418 decode 2.123 route 0.247 vote 0.125 write 0.000 | decode imbalance 1.04 | peak RSS 1236 MiB/rank
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 1). Job step may never run.
+dnastor hybrid | 2 rank(s) x 32 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.509, longest homopolymer 8 (sample of rank 0)
+time    total 2.749 s | read 0.012 encode 0.005 channel 0.036 shuffle 0.409 decode 2.117 route 0.222 vote 0.123 write 0.000 | decode imbalance 1.04 | peak RSS 1240 MiB/rank
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 1). Job step may never run.
+dnastor hybrid | 2 rank(s) x 32 thread(s) | schedule static:0 | commit 61107ed
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.509, longest homopolymer 8 (sample of rank 0)
+time    total 2.777 s | read 0.012 encode 0.004 channel 0.036 shuffle 0.419 decode 2.120 route 0.240 vote 0.130 write 0.000 | decode imbalance 1.04 | peak RSS 1239 MiB/rank

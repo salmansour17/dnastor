@@ -1,0 +1,6 @@
+dnastor serial | 1 rank(s) x 1 thread(s) | schedule none | commit 92d61e7
+input   1.00 MiB, 43691 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   437888 total: 373651 clean, 59899 repaired, 4338 failed | RS decode attempts 7309900
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint f3c90c4d34fb2102
+encode  GC 0.503, longest homopolymer 9 (sample of rank 0)
+time    total 10.664 s | read 0.003 encode 0.011 channel 0.148 shuffle 0.000 decode 10.460 route 0.000 vote 0.042 write 0.000 | decode imbalance 1.00 | peak RSS 116 MiB/rank
