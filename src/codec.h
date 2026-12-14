@@ -15,6 +15,7 @@ void codec_init(int nsym);
 void codec_set_repair_mode(int dedup);
 int  codec_cw_bytes(void);   /* codeword length n = MSG_BYTES + nsym */
 int  codec_bases(void);      /* oligo length in bases = 4 * n */
+const uint8_t *codec_mask(void);   /* whitening mask (MAX_CW_BYTES), for the GPU decoder */
 
 /* Build the oligo for one fragment. out must hold codec_bases() bytes. */
 void encode_oligo(uint32_t index, const uint8_t *payload, uint8_t *out);

@@ -21,6 +21,9 @@
 #include "codec.h"
 #include "channel.h"
 #include "dataset.h"
+#ifdef USE_CUDA
+#include "gpu.h"
+#endif
 
 #if defined(__unix__) || defined(__APPLE__)
 #include <unistd.h>
@@ -220,6 +223,8 @@ static const char *mode_name(void) {
     return "mpi";
 #elif defined(_OPENMP)
     return "omp";
+#elif defined(USE_CUDA)
+    return "gpu";
 #else
     return "serial";
 #endif
@@ -362,6 +367,9 @@ int main(int argc, char **argv) {
     const int P = g_size, rank = g_rank;
     const int L = codec_bases();
     double T[NPH] = {0};
+#ifdef USE_CUDA
+    gpu_times_t gpu_t;
+#endif
     double t_all = now_s(), t0;
 
     /* ---- input size ---- */
@@ -470,6 +478,14 @@ int main(int argc, char **argv) {
     frag_t *frags = xmalloc((nreads ? nreads : 1) * sizeof(frag_t));
     uint8_t *status = xmalloc(nreads ? nreads : 1);
     long long n_fast = 0, n_rep = 0, n_fail = 0, n_att = 0;
+#ifdef USE_CUDA
+    /* the same decode, one GPU thread per read (src/gpu_decode.cu) */
+    n_att = gpu_decode_reads(reads, nreads, REC, cfg.repair, cfg.repair_dedup, M, cfg.nsym, codec_mask(),
+                             frags, status, &gpu_t);
+    for (size_t r = 0; r < nreads; r++) {
+        if (status[r] == RD_FAST) n_fast++; else if (status[r] == RD_REPAIRED) n_rep++; else n_fail++;
+    }
+#else
     #pragma omp parallel for schedule(runtime) reduction(+:n_fast,n_rep,n_fail,n_att)
     for (size_t r = 0; r < nreads; r++) {
         uint16_t len; long att = 0;
@@ -479,6 +495,7 @@ int main(int argc, char **argv) {
         n_att += att;
         if (st == RD_FAST) n_fast++; else if (st == RD_REPAIRED) n_rep++; else n_fail++;
     }
+#endif
     free(reads);
     size_t nok = 0;                                  /* compact the successful reads */
     for (size_t r = 0; r < nreads; r++) if (status[r] != RD_FAIL) frags[nok++] = frags[r];
@@ -578,6 +595,10 @@ int main(int argc, char **argv) {
         printf("result  %s | oligos lost %lld (%.4f%%) | bytes wrong %lld | fingerprint %016llx\n",
                verdict, cnt[5], 100.0 * cnt[5] / (double)M, cnt[6], (unsigned long long)fp[1]);
         printf("encode  GC %.3f, longest homopolymer %d (sample of rank 0)\n", gc_samples ? gc_sum / gc_samples : 0, run_max);
+#ifdef USE_CUDA
+        printf("gpu     %s | setup %.3f s | copy in %.3f s | kernel %.3f s | copy out %.3f s\n",
+               gpu_t.device, gpu_t.setup, gpu_t.h2d, gpu_t.kernel, gpu_t.d2h);
+#endif
         printf("time    total %.3f s |", tot_max);
         for (int p = 0; p < NPH; p++) printf(" %s %.3f", PH_NAME[p], Tmax[p]);
         printf(" | decode imbalance %.2f | peak RSS %.0f MiB/rank\n", imb, rss_max);

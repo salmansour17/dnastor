@@ -251,6 +251,28 @@ def ladder():
     save(fig, "e12_ladder.png")
 
 
+def gpu():
+    """E13: decode on the GPU vs the CPU builds on the same node and input."""
+    rows = load("e13_gpu.csv")
+    if not rows:
+        return
+    m = median_by(rows, "label")
+    labels = sorted(k[0] for k in m)
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.bar(labels, [m[(l,)]["t_decode_max"] for l in labels],
+           color=["#c7362d" if "gpu" in l else "#2559c4" for l in labels])
+    ax.set_ylabel("decode time (s), median, incl. GPU copies"); ax.set_title("E13 decode on GPU vs CPU")
+    ax.tick_params(axis="x", rotation=25)
+    save(fig, "e13_gpu.png")
+    for l in labels:
+        v = m[(l,)]
+        cpu = m.get((l.replace("gpu", "cpu8"),))
+        same = ""
+        if "gpu" in l and cpu:
+            same = f", same output as CPU: {'yes' if v['fingerprint_out'] == cpu['fingerprint_out'] and v['reads_repaired'] == cpu['reads_repaired'] else 'NO'}"
+        summary.append(f"| E13 GPU | {v['input_mib']:g} MiB | {l} | {v['t_total']:.2f} s | decode {v['t_decode_max']:.2f} s{same} | {v['n_reps']:.0f} |")
+
+
 if __name__ == "__main__":
     baseline()
     strong("e2_strong_omp.csv", "threads", "E2 OpenMP strong scaling", "e2_strong_omp.png", "OpenMP threads (1 rank)")
@@ -264,6 +286,7 @@ if __name__ == "__main__":
     sensitivity()
     optimization()
     ladder()
+    gpu()
     io()
     if summary:
         out = RES / "summary.md"

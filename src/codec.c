@@ -24,6 +24,7 @@ void codec_init(int nsym) {
 
 int codec_cw_bytes(void) { return g_n; }
 int codec_bases(void)    { return g_L; }
+const uint8_t *codec_mask(void) { return g_mask; }
 
 void encode_oligo(uint32_t index, const uint8_t *payload, uint8_t *out) {
     uint8_t msg[MSG_BYTES], cw[MAX_CW_BYTES];

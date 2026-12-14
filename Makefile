@@ -7,11 +7,14 @@
 #   make test     unit tests + small end-to-end checks
 #   make profile  serial build with gprof instrumentation (-pg), for E11
 #   make gflog    serial + OpenMP builds with the earlier log/exp field arithmetic (E12 baseline)
+#   make gpu      CUDA build: decode on the GPU (E13). Needs nvcc: module load hpc-course-cuda
 #
 # Override the compilers if needed: make hybrid MPICC=mpiicc
 
 CC      ?= gcc
 MPICC   ?= mpicc
+NVCC    ?= nvcc
+NVFLAGS ?= -O3 -arch=native
 OPT     ?= -O3 -march=native
 GIT_HASH := $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 CFLAGS  = $(OPT) -std=gnu11 -Wall -Wextra -Wno-unknown-pragmas -D_FILE_OFFSET_BITS=64 -DGIT_HASH=\"$(GIT_HASH)\"
@@ -20,7 +23,7 @@ LDLIBS  = -lm
 SRC  = src/main.c src/rs.c src/codec.c src/channel.c src/dataset.c
 HDR  = $(wildcard src/*.h)
 
-.PHONY: all serial omp mpi hybrid test profile gflog clean flags
+.PHONY: all serial omp mpi hybrid test profile gflog gpu clean flags
 
 all: serial omp mpi hybrid bin/gen_field
 
@@ -47,6 +50,21 @@ bin/dnastor_hybrid: $(SRC) $(HDR) | bin
 profile: bin/dnastor_prof
 
 gflog: bin/dnastor_serial_gflog bin/dnastor_omp_gflog
+
+gpu: bin/dnastor_gpu
+
+# C files built with gcc (-DUSE_CUDA), the CUDA decoder with nvcc, linked by nvcc.
+# -arch=native compiles for the GPU of the build machine: build inside a GPU job.
+GPU_OBJ = bin/gpu_main.o bin/gpu_rs.o bin/gpu_codec.o bin/gpu_channel.o bin/gpu_dataset.o bin/gpu_decode.o
+
+bin/gpu_%.o: src/%.c $(HDR) | bin
+	$(CC) $(CFLAGS) -DUSE_CUDA -c $< -o $@
+
+bin/gpu_decode.o: src/gpu_decode.cu $(HDR) | bin
+	$(NVCC) $(NVFLAGS) -c $< -o $@
+
+bin/dnastor_gpu: $(GPU_OBJ)
+	$(NVCC) $(NVFLAGS) -o $@ $(GPU_OBJ) -lm
 
 bin/dnastor_serial_gflog: $(SRC) $(HDR) | bin
 	$(CC) $(CFLAGS) -DGF_LOGEXP -o $@ $(SRC) $(LDLIBS)
