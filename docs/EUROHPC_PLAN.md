@@ -1,85 +1,79 @@
-# EuroHPC scale-up plan (draft)
+# EuroHPC scale-up plan
 
-Owner: Adam Khoury. Target length: 1 to 2 pages. Every number marked **[update]** must be replaced
-with the final campaign's value (`results/final/`) before submission; the formulas stay.
+Group 4 (dnastor). All measured figures come from our final campaign on the SciTech cluster (`results/final/` in the repository).
 
 ## 1. Why a larger system would help
 
-dnastor's cost is dominated by decoding (99% of the run on SciTech, jobs 36771 to 36780). The first
-runs measured about **13.7 to 19.6 core-seconds per MiB** of input with the naive repair search
-(node fortran and node julia), and the dedup optimization cuts decoding by about 22% (laptop test;
-E9 gives the cluster figure **[update]**). Decoding is independent per read, and the only
-communication is two all-to-all exchanges, which took about 6.5% of the run at 32 ranks.
+dnastor reads back a DNA archive: it decodes millions of noisy reads with Reed-Solomon error
+correction and repairs reads with an inserted or deleted base. After our two optimizations one core
+decodes about **6.45 core-seconds per MiB** of archived data (E12: 12.89 s for 2 MiB), and decoding is
+98% of the run. Real archives are far larger than our tests:
 
-At that rate, decoding a realistic DNA archive is far beyond a teaching cluster:
-
-| Archive | Core-hours (15 s per MiB **[update]**) |
+| Archive | Core-hours to decode |
 |---|---|
-| 1 GiB | 1,024 × 15 / 3600 ≈ 4.3 |
-| 100 GiB | ≈ 427 |
-| 1 TiB | ≈ 4,370 |
+| 1 GiB | about 2 |
+| 100 GiB | about 183 |
+| 1 TiB | about 1,880 |
 
-A EuroHPC system lets us (a) run the 100 GiB to 1 TiB scenarios at all, (b) test scaling past one
-or two nodes, where the all-to-all shuffle is expected to become the limit, and (c) repeat the
-sensitivity experiments (error rates, coverage) at archive scale.
+The work per read is independent and our scaling is close to ideal within a node (96% MPI efficiency
+on 32 physical cores, serial fraction 0.15% by an Amdahl fit), so the job maps well onto many nodes.
+On SciTech the student quota stopped us at 64 ranks on 2 nodes, exactly where the network cost of
+the all-to-all exchange becomes visible. A EuroHPC system would let us (a) decode 100 GiB to 1 TiB
+archives, (b) measure scaling from 1 to 32+ nodes on a fast interconnect, and (c) repeat the
+error-rate and coverage studies at archive scale.
 
 ## 2. Target system
 
-A **CPU partition**: the workload is integer and table-lookup heavy (Galois-field arithmetic) with
-branchy repair loops, which suits many-core CPUs. Candidates: **LUMI-C** (2 × AMD EPYC 7763,
-128 cores per node) or **MareNostrum 5 GPP** (2 × Intel Xeon 8480+, 112 cores per node). Check the
-node details in each system's user guide before the request. A GPU partition is only worth
-requesting if the OpenACC experiment shows a gain **[update: E10/GPU outcome]**.
+A **CPU partition** such as **LUMI-C** (2 × AMD EPYC 7763, 128 cores per node) or **MareNostrum 5 GPP**
+(2 × Intel Xeon 8480+, 112 cores per node); node details to be confirmed in each user guide. The
+workload is integer table look-ups with branchy repair loops, which suits many-core CPUs: our
+per-core efficiency stayed above 89% on AMD EPYC nodes. GPU time is requested only for a short follow-up
+of our CUDA experiment (E13).
 
 ## 3. Resources
 
-**Memory.** At coverage 10 the program holds about **120 MiB of read buffers per MiB of input**
-(974 MiB peak for 8 MiB on one rank). A 1 TiB archive in one pass would need about 120 TiB of RAM,
-which is roughly 480 nodes of 256 GB. Two changes make this practical, and the plan assumes them:
-2-bit packing of reads (4× less) and decoding the archive in batches of, for example, 64 GiB.
+**Memory.** At coverage 10 the program holds about **122 MiB of read buffers per MiB of input**
+(978 MiB on one rank for 8 MiB). A 1 TiB archive in one pass would need about 120 TiB of RAM, so we
+plan two changes: store reads at 2 bits per base (4× less memory and MPI traffic) and decode the
+archive in batches of 64 GiB. One batch then needs about 1.9 TiB, i.e. **8 nodes** of 256 GB.
 
-**Nodes and run length (per 64 GiB batch, after 2-bit packing).**
-- Read buffers: 64 × 1024 × 120 / 4 ≈ 1.9 TiB, so about **8 nodes** of 256 GB with headroom.
-- Work: 64 × 1024 MiB × 15 s ≈ 273 core-hours; on 8 × 128 = 1,024 cores at 70% efficiency
-  **[update from E3 weak scaling]**: about **23 minutes** per batch.
-
-**Experiments.**
+**Run length.** One 64 GiB batch is about 117 core-hours of work: on 8 × 128 = 1,024 cores at 80%
+efficiency, about **9 minutes**, or about 1.15 node-hours.
 
 | Campaign | Runs | Node-hours |
 |---|---|---|
-| Strong scaling, 1 to 32 nodes, 64 GiB, 3 repetitions | 6 × 3 = 18 | ≈ 55 |
-| Weak scaling, 8 GiB per node, 1 to 64 nodes, 3 repetitions | 7 × 3 = 21 | ≈ 145 |
-| 1 TiB archive in 16 batches of 64 GiB, 2 repetitions | 32 | ≈ 100 |
-| Sensitivity (error rate, coverage) at 8 nodes | 20 | ≈ 60 |
-| **Total, with 25% margin for failed runs and debugging** | | **≈ 450 node-hours** |
+| Strong scaling, 1 to 32 nodes, one 64 GiB batch, 3 repetitions (70% efficiency assumed at scale) | 18 | about 24 |
+| Weak scaling, 8 GiB per node, 1 to 64 nodes, 3 repetitions | 21 | about 55 |
+| 1 TiB archive in 16 batches of 64 GiB, 2 repetitions | 32 | about 37 |
+| Sensitivity (error rates, coverage) on 8 nodes | 20 | about 23 |
+| **Total with 25% margin for failed runs and debugging** | | **about 175** |
 
-Node-hours are runs × nodes × hours. At 70% efficiency one 64 GiB batch costs about 3 node-hours
-whatever the node count, and one weak-scaling node-run of 8 GiB about 0.4 node-hours. All **[update]**
-once E3 gives the multi-node efficiency.
+Node-hours = runs × nodes × hours per run.
 
 ## 4. Software
 
-GCC 12 or newer, an MPI library with MPI-3 (OpenMPI or Cray MPICH), OpenMP, Python 3 with
-matplotlib for the plots, and Slurm. No licensed software. The build is one `make hybrid`.
+GCC 12 or newer, an MPI-3 library (OpenMPI or Cray MPICH), OpenMP, Slurm, Python 3 with matplotlib
+for the plots, and optionally CUDA 12 for the GPU follow-up. No licensed software. The whole campaign
+is one command (`bash slurm/submit_all.sh`), and every run records its environment.
 
 ## 5. Expected scaling challenges
 
-1. **All-to-all shuffle.** Every rank sends reads to every other rank. Its cost grows with the rank
-   count and crosses the network once ranks span nodes; E4 measures this on two nodes **[update]**.
-   Remedies: hierarchical exchange per node, or assigning reads to ranks without a full shuffle.
+1. **All-to-all exchange over the network.** On SciTech, splitting 32 ranks over two nodes cost 41%
+   (E4: 3.87 s vs 5.46 s) and at 64 ranks the exchange grew from 0.67 s to 3.17 s (E3), on a TCP
+   transport. A fast interconnect (Slingshot, InfiniBand) should shrink this; if not, a hierarchical
+   exchange (within the node first, then between nodes) is the fix.
 2. **32-bit MPI counts** limit one exchange to 2 GiB per rank; batching keeps blocks below that.
-3. **Load imbalance** between ranks from unevenly damaged reads (max/mean decode time was 1.02 at
-   32 ranks; check again at scale).
-4. **I/O**: gathering output on one rank cannot scale; E10 decides between collective and
-   independent MPI-IO **[update]**.
-5. **Serial steps** that do not shrink with more cores (the vote and sort, about 4% at 32 threads).
+3. **Load balance:** max/mean decode time was 1.02 at 32 ranks and 1.09 at 64; to check at scale.
+4. **I/O:** on SciTech every write method was limited by the shared file system (210 to 360 MiB/s,
+   E10). On a parallel file system (Lustre) collective MPI-IO with striping should pay off.
+5. **Serial steps** that do not shrink with more cores, mainly the per-rank vote (about 0.1 s).
 
 ## 6. Support we would need
 
-Advice on the MPI library and process placement for all-to-all traffic, the parallel file system
-settings (striping) for the archive files, and access to a profiler that works with MPI at scale.
+Advice on process placement and MPI settings for all-to-all traffic on the target interconnect,
+Lustre striping for the archive files, and an MPI-aware profiler (perf was not available on SciTech).
 
 ## 7. Resource request
 
-**About 450 node-hours** on a CPU partition, plus about 20 GPU node-hours only if the GPU
-experiment justifies it. **[update with the final figures]**
+**About 175 CPU node-hours** on a partition such as LUMI-C or MareNostrum 5 GPP, plus about
+10 GPU node-hours for the GPU follow-up.
