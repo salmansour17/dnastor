@@ -241,7 +241,7 @@ extern "C" long long gpu_decode_reads(const uint8_t *reads, size_t nreads, size_
     }
     cudaDeviceProp prop;
     CK(cudaGetDeviceProperties(&prop, 0));
-    snprintf(t->device, sizeof t->device, "%s", prop.name);
+    snprintf(t->device, sizeof t->device, "%.127s", prop.name);
     t->setup = seconds_since(t0);
 
     const int n = MSG_BYTES + nsym;

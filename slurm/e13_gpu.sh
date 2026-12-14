@@ -17,6 +17,9 @@
 source slurm/common.sh
 set +u; module load hpc-course-cuda/12.8.1; set -u
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv | tee "$RES/e13_gpu_info.txt"
+# GPU objects must come from the container's compiler: remove any built outside it
+# (the container's linker rejects host-built non-PIE objects).
+rm -f bin/gpu_*.o bin/dnastor_gpu
 make -s serial omp gpu
 for r in $(seq "$REPS"); do
   for MB in 1 4 8; do
