@@ -7,13 +7,18 @@
 #   make test     unit tests + small end-to-end checks
 #   make profile  serial build with gprof instrumentation (-pg), for E11
 #   make gflog    serial + OpenMP builds with the earlier log/exp field arithmetic (E12 baseline)
-#   make gpu      CUDA build: decode on the GPU (E13). Needs nvcc: module load hpc-course-cuda
+#   make gpu      CUDA build: decode on the GPU (E13). On SciTech, inside a GPU job, after
+#                 module load hpc-course-cuda/12.8.1 (CUDA runs in a container: cuda-exec)
 #
 # Override the compilers if needed: make hybrid MPICC=mpiicc
 
 CC      ?= gcc
 MPICC   ?= mpicc
-NVCC    ?= nvcc
+# SciTech provides CUDA in an Apptainer container, reached through the cuda-exec
+# wrapper; elsewhere run: make gpu CUDA_EXEC=   (empty) to use a local nvcc and gcc.
+CUDA_EXEC ?= cuda-exec
+NVCC    ?= $(CUDA_EXEC) nvcc
+GPU_CC  ?= $(CUDA_EXEC) gcc
 NVFLAGS ?= -O3 -arch=native
 OPT     ?= -O3 -march=native
 GIT_HASH := $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
@@ -53,12 +58,13 @@ gflog: bin/dnastor_serial_gflog bin/dnastor_omp_gflog
 
 gpu: bin/dnastor_gpu
 
-# C files built with gcc (-DUSE_CUDA), the CUDA decoder with nvcc, linked by nvcc.
+# C files built with the container's gcc (-DUSE_CUDA), the CUDA decoder with nvcc, linked by nvcc,
+# so the whole program matches the container's libraries. Run it with: cuda-exec ./bin/dnastor_gpu
 # -arch=native compiles for the GPU of the build machine: build inside a GPU job.
 GPU_OBJ = bin/gpu_main.o bin/gpu_rs.o bin/gpu_codec.o bin/gpu_channel.o bin/gpu_dataset.o bin/gpu_decode.o
 
 bin/gpu_%.o: src/%.c $(HDR) | bin
-	$(CC) $(CFLAGS) -DUSE_CUDA -c $< -o $@
+	$(GPU_CC) $(CFLAGS) -DUSE_CUDA -c $< -o $@
 
 bin/gpu_decode.o: src/gpu_decode.cu $(HDR) | bin
 	$(NVCC) $(NVFLAGS) -c $< -o $@

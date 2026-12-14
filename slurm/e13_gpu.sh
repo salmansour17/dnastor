@@ -12,14 +12,15 @@
 # builds on the same node and the same input. Output must be identical (same reads,
 # same fingerprint); the GPU line in the log splits the time into context setup,
 # copy to the GPU, kernel and copy back. Built here because nvcc -arch=native
-# compiles for the GPU it finds.
+# compiles for the GPU it finds. On SciTech CUDA lives in a container: nvcc and
+# the GPU program run through the cuda-exec wrapper from the hpc-course-cuda module.
 source slurm/common.sh
 set +u; module load hpc-course-cuda/12.8.1; set -u
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv | tee "$RES/e13_gpu_info.txt"
 make -s serial omp gpu
 for r in $(seq "$REPS"); do
   for MB in 1 4 8; do
-    ./bin/dnastor_gpu --synthetic-mb "$MB" --csv "$RES/e13_gpu.csv" --label "e13-gpu-${MB}MiB" \
+    cuda-exec ./bin/dnastor_gpu --synthetic-mb "$MB" --csv "$RES/e13_gpu.csv" --label "e13-gpu-${MB}MiB" \
       | tee -a "$RES/e13_gpu_runs.txt"
     OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK OMP_SCHEDULE=dynamic,64 ./bin/dnastor_omp --synthetic-mb "$MB" \
       --csv "$RES/e13_gpu.csv" --label "e13-cpu${SLURM_CPUS_PER_TASK}-${MB}MiB" | tee -a "$RES/e13_gpu_runs.txt"
