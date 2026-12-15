@@ -29,7 +29,11 @@ source env/modules.sh        # GCC 12.3.0 + OpenMPI 4.1.5 on SciTech
 make all                     # bin/dnastor_{serial,omp,mpi,hybrid} and bin/gen_field
 make test                    # unit tests + end-to-end checks (run inside a job: sbatch slurm/build_test.sh)
 make profile                 # bin/dnastor_prof, instrumented for gprof (E11)
+make gflog                   # builds with the earlier log/exp field arithmetic (E12 baseline)
+make gpu                     # CUDA build, inside a GPU job after: module load hpc-course-cuda/12.8.1
 ```
+
+On SciTech CUDA runs in a container: the GPU program is started with `cuda-exec ./bin/dnastor_gpu ...`.
 
 ## Run
 
@@ -61,6 +65,7 @@ mkdir -p results/logs
 bash slurm/submit_all.sh                  # build + tests, then the whole final campaign (3 repetitions)
 REPS=1 bash slurm/submit_all.sh e9 e10    # a subset, one repetition
 python3 scripts/plot_results.py results/final   # figures in results/final/figures, table in results/final/summary.md
+python3 scripts/model.py results/final          # Amdahl, Gustafson and Karp-Flatt fits
 ```
 
 | Script | Experiment |
@@ -77,6 +82,9 @@ python3 scripts/plot_results.py results/final   # figures in results/final/figur
 | `slurm/e9_optimization.sh` | E9 repair search before (naive) and after (dedup) |
 | `slurm/e10_io.sh` | E10 output writing: MPI-IO collective, independent, gather, POSIX |
 | `slurm/e11_profile.sh` | E11 profiling with gprof and, where allowed, perf |
+| `slurm/e12_optimization_ladder.sh` | E12 original vs dedup repair vs product-table arithmetic |
+| `slurm/e13_gpu.sh` | E13 decode on the GPU (CUDA) vs 8 CPU cores on the same node |
+| `slurm/e14_real_file.sh` | E14 the E. coli genome (`data/get_genome.sh`) end to end, checked byte for byte |
 
 `results/` holds the first runs (23 November, jobs 36770 to 36780); `results/final/` the final campaign.
 
@@ -86,7 +94,7 @@ python3 scripts/plot_results.py results/final   # figures in results/final/figur
 src/      C sources        tests/    unit + end-to-end tests
 slurm/    job scripts      env/      modules, environment capture
 scripts/  plotting         results/  CSVs, logs, figures
-docs/     plan, report outline, EuroHPC plan, error model, storage comparison, technology matrix
+docs/     report, EuroHPC plan, slides and video script, plan, error model, storage comparison, technology matrix
 ```
 
 ## Contributions
