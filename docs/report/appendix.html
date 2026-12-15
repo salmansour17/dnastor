@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dnastor: appendices</title>
+<style>
+  @page { size: A4; margin: 17mm 17mm 18mm 17mm; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 9.4pt; line-height: 1.4; color: #16193a; margin: 0; }
+  h1 { font-size: 15pt; margin: 0 0 6pt; border-bottom: 1.2pt solid #16193a; padding-bottom: 4pt; }
+  h2 { font-size: 11pt; margin: 12pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 5pt; text-align: justify; }
+  table { border-collapse: collapse; width: 100%; margin: 3pt 0 6pt; font-size: 8.4pt; break-inside: avoid; }
+  th, td { border-bottom: 0.6pt solid #c9d1df; padding: 2pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #e6ebf3; font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  figure { display: inline-block; width: 49%; vertical-align: top; margin: 3pt 0 8pt; break-inside: avoid; }
+  figure.wide { width: 100%; }
+  figure img { width: 100%; }
+  figcaption { font-size: 8pt; color: #3d4466; margin-top: 2pt; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 7.9pt; }
+  pre { background: #f1f4f8; padding: 6pt 8pt; border-radius: 3pt; white-space: pre-wrap; margin: 3pt 0 6pt; break-inside: avoid; line-height: 1.3; }
+  .two { display: flex; gap: 12pt; } .two > div { flex: 1; }
+</style>
+</head>
+<body>
+
+<h1>Appendices</h1>
+
+<h2>Appendix A. Additional figures</h2>
+<p>All figures are produced by <code>scripts/plot_results.py results/final</code> from the CSVs in the repository (medians of 3 repetitions). Phase times are those of the slowest rank.</p>
+<figure><img src="../../results/final/figures/e2b_physical_omp.png"><figcaption>A1. E2b OpenMP strong scaling, one thread per physical core, 4 MiB: 28.4× and 89% efficiency on 32 cores.</figcaption></figure>
+<figure><img src="../../results/final/figures/e2_strong_mpi_phases.png"><figcaption>A2. E2 MPI, time per phase from 1 to 64 ranks (8 MiB). Decode shrinks with the rank count; shuffle and route (the two all-to-all exchanges) become visible at 32 and 64 ranks.</figcaption></figure>
+<figure><img src="../../results/final/figures/e9_optimization.png"><figcaption>A3. E9: decode time and Reed-Solomon decodes with the naive and the dedup repair search, on one core and on 16 threads (identical output).</figcaption></figure>
+<figure><img src="../../results/final/figures/e8_schedule.png"><figcaption>A4. E8: six OpenMP schedules of the decode loop on 16 threads (4 MiB) finish within 2% of each other.</figcaption></figure>
+<figure><img src="../../results/final/figures/e6_indel.png"><figcaption>A5. E6: decode time and lost fragments against the insertion and deletion rate (1 MiB, 16 threads).</figcaption></figure>
+<figure><img src="../../results/final/figures/e10_io.png"><figcaption>A6. E10: write bandwidth of each output method against the number of ranks, for 256 MiB and 1 GiB files. All methods stay within 210 to 360 MiB/s.</figcaption></figure>
+
+<h2>Appendix B. Performance-model fits</h2>
+<p>Output of <code>scripts/model.py</code>. Amdahl's law S(p) = 1 / (f + (1 - f)/p) is fitted by least squares; the Karp-Flatt metric e(p) = (1/S - 1/p) / (1 - 1/p) is the serial fraction implied by each measurement. A flat e(p) means a fixed serial part; a growing one would mean overhead that grows with p.</p>
+<div class="two">
+<div>
+<table>
+<tr><th colspan="4">E2b OpenMP, physical cores: f = 0.40%</th></tr>
+<tr><th class="n">p</th><th class="n">measured S</th><th class="n">efficiency</th><th class="n">Karp-Flatt</th></tr>
+<tr><td class="n">2</td><td class="n">1.99</td><td class="n">100%</td><td class="n">0.46%</td></tr>
+<tr><td class="n">4</td><td class="n">3.95</td><td class="n">99%</td><td class="n">0.44%</td></tr>
+<tr><td class="n">8</td><td class="n">7.79</td><td class="n">97%</td><td class="n">0.38%</td></tr>
+<tr><td class="n">16</td><td class="n">15.16</td><td class="n">95%</td><td class="n">0.37%</td></tr>
+<tr><td class="n">32</td><td class="n">28.44</td><td class="n">89%</td><td class="n">0.40%</td></tr>
+</table>
+</div>
+<div>
+<table>
+<tr><th colspan="4">E2b MPI, physical cores: f = 0.15%</th></tr>
+<tr><th class="n">p</th><th class="n">measured S</th><th class="n">efficiency</th><th class="n">Karp-Flatt</th></tr>
+<tr><td class="n">2</td><td class="n">1.98</td><td class="n">99%</td><td class="n">1.14%</td></tr>
+<tr><td class="n">4</td><td class="n">3.95</td><td class="n">99%</td><td class="n">0.44%</td></tr>
+<tr><td class="n">8</td><td class="n">7.76</td><td class="n">97%</td><td class="n">0.44%</td></tr>
+<tr><td class="n">16</td><td class="n">15.47</td><td class="n">97%</td><td class="n">0.23%</td></tr>
+<tr><td class="n">32</td><td class="n">30.67</td><td class="n">96%</td><td class="n">0.14%</td></tr>
+</table>
+</div>
+</div>
+<p>On hardware threads (E2, MPI up to 64 ranks) the same fit gives f = 1.33%, but the Karp-Flatt metric is 56% at p = 2 and falls to 1.2% at p = 64: the loss is concentrated where two threads first share a physical core, which Amdahl's model of serial code cannot represent. Weak scaling (E3), measured against 2 ranks, is 108%, 99%, 108% and 96% at 4, 8, 16 and 32 ranks on one node and 91% at 64 ranks on two nodes.</p>
+
+<h2>Appendix C. Experiments, Slurm jobs and an example job script</h2>
+<table>
+<tr><th>Experiment</th><th>Script</th><th>Job</th><th>Resources</th></tr>
+<tr><td>Build and tests</td><td>build_test.sh</td><td>45216</td><td>1 node, 4 tasks × 2 CPUs</td></tr>
+<tr><td>E1 serial baseline</td><td>e1_baseline.sh</td><td>45217</td><td>1 CPU</td></tr>
+<tr><td>E2 OpenMP strong scaling</td><td>e2_strong_omp.sh</td><td>45218</td><td>1 node, 32 CPUs</td></tr>
+<tr><td>E2 MPI strong scaling and E4</td><td>e2_strong_mpi.sh</td><td>45219</td><td>2 nodes × 32 tasks</td></tr>
+<tr><td>E2b physical cores</td><td>e2b_physical_cores.sh</td><td>45220</td><td>1 node, 32 tasks, nomultithread</td></tr>
+<tr><td>E3 weak scaling</td><td>e3_weak_mpi.sh</td><td>45221</td><td>2 nodes × 32 tasks</td></tr>
+<tr><td>E5 ranks × threads</td><td>e5_hybrid.sh</td><td>45222</td><td>2 nodes, 64 CPUs</td></tr>
+<tr><td>E6 and E7 sensitivity</td><td>e6_e7_sensitivity.sh</td><td>45223</td><td>1 node, 16 CPUs</td></tr>
+<tr><td>E8 OpenMP schedule</td><td>e8_schedule.sh</td><td>45229</td><td>1 node, 16 CPUs</td></tr>
+<tr><td>E9 repair optimization</td><td>e9_optimization.sh</td><td>45225</td><td>1 node, 16 CPUs</td></tr>
+<tr><td>E10 output writing</td><td>e10_io.sh</td><td>45330 (45226, 45329 failed: /scratch is per node)</td><td>2 nodes × 32 tasks</td></tr>
+<tr><td>E11 profiling (gprof)</td><td>e11_profile.sh</td><td>45228</td><td>1 node, 16 CPUs</td></tr>
+<tr><td>E12 optimization ladder</td><td>e12_optimization_ladder.sh</td><td>46092</td><td>1 node, 16 physical cores</td></tr>
+<tr><td>E13 GPU</td><td>e13_gpu.sh</td><td>46299 (46297 failed: stale CPU objects)</td><td>gpu partition, 1 GPU, 8 cores</td></tr>
+<tr><td>E14 real genome</td><td>e14_real_file.sh</td><td>log in results/logs/</td><td>1 node, 32 physical cores</td></tr>
+</table>
+<p>Every script sources <code>slurm/common.sh</code>, which loads the modules, sets <code>OMP_PLACES=cores</code>, <code>OMP_PROC_BIND=close</code> and the OpenMPI transport, sets the number of repetitions and the results folder, and saves the environment of the job. Example: the MPI strong-scaling job (E2 and E4).</p>
+<pre>#!/bin/bash
+#SBATCH --job-name=e2-strong-mpi
+#SBATCH --output=results/logs/%x_%j.out
+#SBATCH --time=01:30:00
+#SBATCH --nodes=2
+#SBATCH --ntasks-per-node=32
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=32G
+source slurm/common.sh
+MB=${MB:-8}
+PER_NODE=${SLURM_NTASKS_PER_NODE:-$SLURM_NTASKS}
+for N in 1 2 4 8 16 32 64 128; do
+  [ "$N" -le "$SLURM_NTASKS" ] || break
+  NODES=$(( N > PER_NODE ? 2 : 1 ))
+  for r in $(seq "$REPS"); do
+    srun -N "$NODES" -n "$N" -c 1 ./bin/dnastor_mpi --synthetic-mb "$MB" \
+      --csv "$RES/e2_strong_mpi.csv" --label "e2-mpi-${NODES}node"
+  done
+done
+# E4: the same 32 ranks on one node and spread over two nodes
+for r in $(seq "$REPS"); do
+  srun -N 2 -n 32 --ntasks-per-node=16 -c 1 ./bin/dnastor_mpi --synthetic-mb "$MB" \
+    --csv "$RES/e4_nodes.csv" --label "e4-2node-16pn"
+  srun -N 1 -n 32 -c 1 ./bin/dnastor_mpi --synthetic-mb "$MB" \
+    --csv "$RES/e4_nodes.csv" --label "e4-1node-32pn"
+done</pre>
+</body>
+</html>

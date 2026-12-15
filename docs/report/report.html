@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dnastor: a parallel DNA archival storage simulator</title>
+<style>
+  @page { size: A4; margin: 17mm 17mm 18mm 17mm; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 9.6pt; line-height: 1.42; color: #16193a; margin: 0; }
+  h1 { font-size: 17pt; margin: 0 0 2pt; letter-spacing: -0.2pt; }
+  .sub { font-size: 10.5pt; color: #3d4466; margin: 0 0 6pt; }
+  .meta { font-size: 8.6pt; color: #4a5170; border-bottom: 1.2pt solid #16193a; padding-bottom: 6pt; margin-bottom: 8pt; }
+  h2 { font-size: 11.2pt; margin: 11pt 0 3pt; color: #16193a; break-after: avoid; }
+  h3 { font-size: 9.8pt; margin: 7pt 0 2pt; break-after: avoid; }
+  p { margin: 0 0 5pt; text-align: justify; }
+  .abstract { margin: 0 0 6pt; }
+  table { border-collapse: collapse; width: 100%; margin: 3pt 0 6pt; font-size: 8.5pt; break-inside: avoid; }
+  th, td { border-bottom: 0.6pt solid #c9d1df; padding: 2.2pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #e6ebf3; font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  figure { margin: 5pt 0 7pt; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; }
+  figure.half { display: inline-block; width: 49%; vertical-align: top; margin: 4pt 0 6pt; }
+  figcaption { font-size: 8.2pt; color: #3d4466; text-align: left; margin-top: 2pt; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 8.4pt; background: #f1f4f8; padding: 0 2pt; }
+  .pending { color: #c7362d; font-weight: 600; }
+  ul { margin: 0 0 5pt 14pt; padding: 0; }
+  li { margin: 0 0 2pt; }
+  .pipe { display: flex; gap: 3pt; margin: 4pt 0 2pt; font-size: 8pt; }
+  .pipe div { flex: 1; border: 0.8pt solid #9aa5b8; border-radius: 3pt; padding: 3pt 4pt; text-align: center; }
+  .pipe div.hot { background: #16193a; color: #f1f4f8; border-color: #16193a; }
+  .pipe b { display: block; font-size: 8.6pt; }
+  .refs p { font-size: 8.3pt; text-align: left; margin: 0 0 2pt; }
+</style>
+</head>
+<body>
+
+<h1>Hard drives made of DNA</h1>
+<p class="sub">dnastor: a parallel DNA archival storage simulator in C with MPI, OpenMP, MPI-IO and CUDA</p>
+<div class="meta">Group 4: Salma Alnsour, Sanad Albilleh, Lama Moucattash, Adam Khoury, Issam Arida, Habib Rahhal &nbsp;·&nbsp; HPC group assignment, Part 2 &nbsp;·&nbsp; Repository: github.com/salmansour17/dnastor (tag <code>final</code>) &nbsp;·&nbsp; All runs on the SciTech cluster through Slurm, jobs 45216 to 46299</div>
+
+<div class="abstract"><p><b>Summary.</b> We built dnastor, an end-to-end simulator of DNA data storage: it encodes a file into DNA fragments protected by Reed-Solomon codes, simulates synthesis and sequencing errors, and decodes the noisy reads back, checking every byte. Decoding is 98% of the run and 96% of it is Reed-Solomon decoding (gprof), driven by a repair search for reads with an inserted or deleted base. With MPI and OpenMP the application reaches 96% (MPI) and 89% (OpenMP) parallel efficiency on 32 physical cores and a 36× speedup on 64 ranks over two nodes; every parallel configuration reproduces the serial output exactly across 138 timed runs, and a real 4.7 MB genome comes back byte for byte. Two optimizations, a duplicate-free repair search and a table-driven Galois-field multiplication, make the whole run 2.49 times faster on one core and 2.11 times faster on 16 cores, with identical results. MPI-IO showed no gain on SciTech's shared file system, while a CUDA port of the decoder decodes 4.8 times faster than 8 CPU cores of the same node, again with identical output.</p></div>
+
+<h2>1. Problem and motivation</h2>
+<p>Scientific facilities keep growing archives of data that is written once and rarely read. Disk and tape wear out and must be migrated every few years. Synthetic DNA is a candidate archival medium: it stores two bits per nucleotide, reached about 215 PB per gram in published work (Erlich and Zielinski, 2017), and lasts for centuries when kept cool and dry with no power (Grass et al., 2015). Its weakness is access: synthesis and sequencing introduce substitutions, insertions and deletions, so every read must be error-corrected, and archives are read back as millions of unordered noisy copies. On one core our decoder processes about 10.4 s of work per MiB of input; a 1 TiB archive would need roughly 3,000 core-hours. Decoding is therefore an HPC problem: the work per read is independent, but its cost varies by two orders of magnitude between reads. Compared with magnetic tape, the usual archival medium (an LTO-9 cartridge holds 18 TB native and archives must be migrated to new generations), DNA offers far higher density and, when encapsulated in silica, an estimated preservation of over 2,000 years at 9.4 °C (Grass et al., 2015); random access to single files is possible through PCR primers (Organick et al., 2018). Its drawbacks are slow and costly synthesis and sequencing (Ceze, Nivala and Strauss, 2019), which is why it targets cold data, and why the computing cost of reading it back, the subject of this project, matters.</p>
+
+<h2>2. Application architecture</h2>
+<div class="pipe">
+  <div><b>Encode</b>bytes to codeword to bases</div><div><b>Channel</b>copies, sub/ins/del errors</div><div><b>Shuffle</b>reads to random ranks</div>
+  <div class="hot"><b>Decode</b>RS decode, repair one indel</div><div><b>Route</b>fragments to owner rank</div><div><b>Vote</b>majority per fragment</div><div><b>Verify</b>bytes wrong, fingerprint</div>
+</div>
+<p style="font-size:8.2pt;color:#3d4466">Figure 1. The dnastor pipeline. Every step is timed on every rank; decode dominates.</p>
+<p><b>Encoding.</b> The input (a synthetic float32 field shaped like simulation output, generated per rank at any size, or a real file) is cut into 24-byte payloads. Each gets a 4-byte index and 12 Reed-Solomon parity bytes, RS(40,28) over GF(2<sup>8</sup>), which corrects up to 6 wrong bytes. The 40 bytes are XOR-whitened with a fixed pseudo-random mask, so no base repeats too long, and mapped to 160 bases at two bits per base.</p>
+<p><b>Channel.</b> Each fragment receives a Poisson number of read copies (mean 10; zero copies is a dropout) and each base of each copy is independently deleted (0.05%), preceded by an inserted base (0.05%) or substituted (0.5%). Every random draw comes from a counter-based stream keyed by (seed, fragment, copy), so the reads do not depend on how many processes or threads generate them.</p>
+<p><b>Decoding.</b> A read of 160 bases is un-whitened and decoded with syndromes, Berlekamp-Massey, Chien search and Forney. A read of 161 or 159 bases has one insertion or deletion, which shifts every later byte; the decoder retries it with each possible deletion or insertion until Reed-Solomon succeeds (up to 640 decodes for one read). Recovered fragments are grouped by index and majority-voted; the rebuilt data is compared byte by byte with the input, and a position-aware fingerprint, summed over ranks, must match for every configuration.</p>
+
+<h2>3. HPC implementation</h2>
+<p><b>MPI.</b> Fragments are block-distributed across ranks. After the channel step every read is sent to a pseudo-random rank with <code>MPI_Alltoallv</code>, which models the unordered pool a sequencer returns and is the main communication. After decoding, recovered fragments are routed to the rank that owns them with a second <code>MPI_Alltoallv</code>. Statistics and the fingerprint are combined with <code>MPI_Reduce</code>. On SciTech we used the administrator's recommended transport (<code>OMPI_MCA_pml=ob1</code>, <code>btl=self,vader,tcp</code>) for multi-node runs.</p>
+<p><b>OpenMP.</b> Loops over fragments (encode, channel) and over reads (decode) are parallel; the decode loop uses <code>schedule(runtime)</code> because reads cost between 1 and 640 decodes. The same source builds four programs: serial, OpenMP, MPI and hybrid MPI + OpenMP.</p>
+<p><b>MPI-IO and CUDA (technology exploration).</b> The output file can be written with collective MPI-IO, independent MPI-IO or by gathering on rank 0. A CUDA build runs the decode step on a GPU with one thread per read, a line-by-line port of the CPU decoder (Section 8).</p>
+<p><b>Correctness.</b> Unit tests check Reed-Solomon round trips, single-indel repair and that the optimized and naive repair agree on 3,000 high-noise reads. End-to-end tests, run in the Slurm build job, require identical read counts and fingerprints across all builds, both repair searches and both field arithmetics, and a decoded output file identical to the input for every I/O mode.</p>
+
+<h2>4. Experimental methodology</h2>
+<p><b>Platform.</b> SciTech nodes julia and fortran: 2 × AMD EPYC (9745 and 9755), 128 cores each, two hardware threads per core, 500 to 750 GB of memory; the GPU partition has NVIDIA RTX 6000-class cards (E13 ran on an RTX 6000 Ada, 48 GB), with CUDA 12.8.1 provided in an Apptainer container. Software: GCC 12.3.0, OpenMPI 4.1.5, <code>-O3 -march=native</code>; CUDA 12.8.1 for E13. Slurm counts hardware threads as CPUs, so a request for 32 CPUs is 16 physical cores unless <code>--hint=nomultithread</code> is given; we report both. The student QOS allows 66 CPUs and 8 queued jobs, which bounded our scale to 64 ranks on two nodes.</p>
+<p><b>Protocol.</b> Defaults: seed 42, coverage 10, substitution 0.5%, insertion and deletion 0.05%, RS parity 12 bytes, dedup repair. Every configuration ran 3 times; we report medians. Each run writes one CSV row with the configuration, read statistics, recovery result and the time of every phase on the slowest rank; every job saves its environment (modules, compiler, CPU). The whole campaign is one command (<code>bash slurm/submit_all.sh</code>), described in REPRODUCE.md.</p>
+<table>
+<tr><th>Exp.</th><th>What varies</th><th>Exp.</th><th>What varies</th></tr>
+<tr><td>E1</td><td>Serial baseline, 1 / 2 / 4 MiB</td><td>E7</td><td>Coverage, 1 to 20 copies</td></tr>
+<tr><td>E2</td><td>Strong scaling, OpenMP 1 to 32 threads, MPI 1 to 64 ranks</td><td>E8</td><td>OpenMP schedule of the decode loop</td></tr>
+<tr><td>E2b</td><td>E2 with one thread or rank per physical core</td><td>E9, E12</td><td>Optimizations, before and after</td></tr>
+<tr><td>E3</td><td>Weak scaling, 1 MiB per rank, 1 to 64 ranks</td><td>E10</td><td>Output writing: MPI-IO collective / independent / gather / POSIX</td></tr>
+<tr><td>E4, E5</td><td>1 vs 2 nodes; ranks × threads on 64 CPUs</td><td>E11</td><td>Profiling with gprof (perf is not installed on SciTech)</td></tr>
+<tr><td>E6</td><td>Error rates</td><td>E13, E14</td><td>Decode on GPU vs CPU; a real genome file end to end</td></tr>
+</table>
+
+<h2>5. Results</h2>
+<h3>Correctness</h3>
+<p>All 138 timed runs of the final campaign that share an input size and error model produced the same output fingerprint, whatever the build, rank count (1 to 64), thread count, node count, schedule or optimization. At coverage 10 the 1 MiB input is recovered bit-exactly; at larger sizes a few fragments receive zero copies (dropout; 10 of 349,526 at 8 MiB, close to the Poisson prediction of 15.9) and are reported as lost.</p>
+<p><b>A real file (E14).</b> We stored the complete reference genome of <i>Escherichia coli</i> K-12 MG1655 (NCBI RefSeq GCF_000005845.2, 4,699,745 bytes of FASTA text) at coverage 15. On 32 cores the pipeline produced 2.94 million noisy reads, repaired 401,353 of them with 49 million Reed-Solomon decodes, and wrote the file back with MPI-IO in about 1.4 s; the decoded file is identical to the original byte for byte (same SHA-256) in all 3 repetitions. At the default coverage of 10, dropout lost 6 of 195,823 fragments (144 bytes), which shows why archives need either more copies or an outer erasure code.</p>
+
+<h3>Strong scaling</h3>
+<figure><img src="../../results/final/figures/e2b_physical_mpi.png" style="width:88%"><figcaption>Figure 2. E2b: MPI strong scaling with one rank per physical core, 8 MiB. Speedup stays on the ideal line; efficiency is 96% at 32 cores.</figcaption></figure>
+<table>
+<tr><th>Configuration</th><th class="n">p</th><th class="n">Time</th><th class="n">Speedup</th><th class="n">Efficiency</th></tr>
+<tr><td>E2b OpenMP, physical cores (4 MiB)</td><td class="n">32</td><td class="n">1.48 s</td><td class="n">28.4</td><td class="n">89%</td></tr>
+<tr><td>E2b MPI, physical cores (8 MiB)</td><td class="n">32</td><td class="n">2.75 s</td><td class="n">30.7</td><td class="n">96%</td></tr>
+<tr><td>E2 OpenMP, hardware threads (4 MiB)</td><td class="n">32</td><td class="n">2.03 s</td><td class="n">20.7</td><td class="n">65%</td></tr>
+<tr><td>E2 MPI, hardware threads, 2 nodes (8 MiB)</td><td class="n">64</td><td class="n">2.32 s</td><td class="n">36.4</td><td class="n">57%</td></tr>
+</table>
+<p>Counted per hardware thread, efficiency looks modest (57 to 65%), but almost all of the loss appears in the first step: from 1 to 2 CPUs the speedup is 1.4, because both threads share one physical core. With one thread per core (E2b) that step is exactly 2.0 and efficiency stays above 89%. Fitting Amdahl's law to E2b gives a serial fraction of 0.40% (OpenMP) and 0.15% (MPI), and the Karp-Flatt metric stays flat between 0.14% and 0.46%, so overhead does not grow with the core count. On hardware threads the same fit fails (Karp-Flatt 56% at p = 2): the loss is shared execution units, not serial code.</p>
+
+<h3>Weak scaling, nodes and hybrid</h3>
+<figure class="half"><img src="../../results/final/figures/e3_weak.png"><figcaption>Figure 3. E3 weak scaling, 1 MiB per rank.</figcaption></figure>
+<figure class="half"><img src="../../results/final/figures/e7_coverage.png"><figcaption>Figure 4. E7: decode time and lost fragments against coverage.</figcaption></figure>
+<p><b>E3.</b> With 1 MiB per rank the time is 10.4 s on 1 rank and 15.2 to 17.1 s from 2 to 32 ranks; measured against 2 ranks (both on one core) weak efficiency is 96% at 32 ranks and 91% at 64 ranks on two nodes, where the two exchanges grow from 0.67 s to 3.17 s. <b>E4.</b> 32 ranks take 3.87 s on one node and 5.46 s split 16 + 16 over two nodes (+41%), while decoding changes only from 3.73 to 4.09 s: the difference is the exchange over the network (TCP transport). <b>E5.</b> On 64 CPUs, decoding takes about 2.1 s in every ranks × threads split; totals range from 2.33 s (64 × 1, pure MPI) to 2.49 s for 4 × 16, with 2 × 32 at 2.77 s and 32 × 2 an outlier at 3.45 s caused by slow exchanges (2.3 s). The hybrid gains nothing here because decoding has no shared data to reuse between threads.</p>
+
+<h3>Sensitivity</h3>
+<table>
+<tr><th>Indel rate</th><th class="n">0</th><th class="n">0.05%</th><th class="n">0.1%</th><th class="n">0.2%</th><th class="n">0.4%</th><th>Coverage</th><th class="n">1</th><th class="n">5</th><th class="n">8</th><th class="n">10</th><th class="n">20</th></tr>
+<tr><td>Decode (s)</td><td class="n">0.07</td><td class="n">0.91</td><td class="n">1.53</td><td class="n">2.34</td><td class="n">3.22</td><td>Decode (s)</td><td class="n">0.10</td><td class="n">0.46</td><td class="n">0.73</td><td class="n">0.90</td><td class="n">1.81</td></tr>
+<tr><td>Lost of 43,691</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">6</td><td class="n">39</td><td>Lost of 43,691</td><td class="n">15,925</td><td class="n">306</td><td class="n">8</td><td class="n">0</td><td class="n">0</td></tr>
+</table>
+<p>Insertions and deletions drive the cost: from 0 to 0.4% they raise Reed-Solomon decodes from 0.4 to 26.3 million and decode time 46-fold, while substitutions from 0.1% to 1% add only 10% and are fully corrected (E6). Cost grows linearly with coverage while reliability saturates: coverage 10 is the cheapest setting that recovered everything (E7).</p>
+
+<h2>6. Bottleneck analysis</h2>
+<p>Three pieces of evidence point to the same place. <b>Phase timers:</b> decode is 98% of the serial run (E1); encode, channel, vote and I/O together are under 2%. <b>Profiling (E11, gprof, 1 MiB):</b> <code>rs_decode</code> takes 96.2% of the time, with 7.31 million calls for 437,888 reads, about 17 decodes per read at 1.38 µs each. A clean read needs one decode; the 14% of reads with an indel need tens to hundreds, so they cause about 96% of all decodes. <b>Scheduling (E8):</b> six OpenMP schedules (static, static 1, dynamic 1, 64 and 1024, guided) all finish within 2% (3.84 to 3.91 s): with about 110,000 reads per thread the expensive reads average out, so the cost is the repair work itself, not load imbalance. Two secondary limits appear at scale: the all-to-all exchanges over the network between nodes (E3, E4), and the serial vote, constant at 0.10 s on any thread count (5% of the 32-thread run).</p>
+
+<h2>7. Optimization</h2>
+<p><b>Dedup repair search (E9).</b> Deleting either of two equal neighbouring bases, or inserting a base next to an equal one, produces the same read, so the naive search decoded about a quarter of its candidates twice. The new search skips a candidate equal to one already tried; since that one failed, the result is provably identical. <b>Product-table field arithmetic (E12).</b> Profiling showed the decoder itself is the hot spot, and almost all of it is GF(2<sup>8</sup>) multiplication. We replaced the log/exp multiplication (two zero tests, three loads and an add) by a 256 × 256 product table (64 KB, one load) and evaluated polynomials with a fixed row of that table.</p>
+<table>
+<tr><th>Version (E12, medians of 3)</th><th class="n">1 core, 2 MiB</th><th class="n">16 cores, 8 MiB</th><th>Output</th></tr>
+<tr><td>Original (naive search, log/exp)</td><td class="n">32.05 s</td><td class="n">10.06 s</td><td>reference</td></tr>
+<tr><td>+ dedup search</td><td class="n">25.02 s (1.28×)</td><td class="n">8.03 s (1.25×)</td><td>identical</td></tr>
+<tr><td>+ product table</td><td class="n">12.89 s (2.49×)</td><td class="n">4.76 s (2.11×)</td><td>identical</td></tr>
+</table>
+<p>The dedup search removed 23 to 24% of the Reed-Solomon decodes (E9 and E12). The product table then halved the cost of each decode: decode time on one core fell from 24.21 s to 12.21 s. Together the two changes make the whole run 2.49 times faster on one core. On 16 cores the gain is smaller (2.11×) because the parts we did not optimize, the channel and the serial vote, take a larger share once decoding is fast, which is Amdahl's law at work. Both changes keep the output identical, which the tests check for every build. A natural third step, rejecting hopeless repair candidates before the full decode, is left for future work.</p>
+
+<h2>8. Technology exploration</h2>
+<table>
+<tr><th>Technology</th><th>Tested</th><th>In final app</th><th>Main observation</th></tr>
+<tr><td>Slurm</td><td>Yes</td><td>Yes</td><td>All builds, tests and experiments; environment logged per job</td></tr>
+<tr><td>MPI (OpenMPI 4.1.5)</td><td>Yes</td><td>Yes</td><td>96% efficiency on 32 cores; 36× on 64 ranks; network exchange is the multi-node cost</td></tr>
+<tr><td>OpenMP</td><td>Yes</td><td>Yes</td><td>89% efficiency on 32 cores; schedule makes no difference</td></tr>
+<tr><td>Hybrid MPI + OpenMP</td><td>Yes</td><td>Yes</td><td>No gain over pure MPI (E5)</td></tr>
+<tr><td>MPI-IO</td><td>Yes</td><td>Yes (collective)</td><td>File-system bound: 210 to 360 MiB/s for every method</td></tr>
+<tr><td>CUDA (GPU)</td><td>Yes</td><td>Separate build</td><td>Decode 4.8× faster than 8 cores; identical output</td></tr>
+<tr><td>gprof (perf unavailable)</td><td>Yes</td><td>n/a</td><td>96% of time in <code>rs_decode</code></td></tr>
+</table>
+<p><b>MPI-IO (E10).</b> We wrote 256 MiB and 1 GiB files with collective and independent MPI-IO, by gathering on rank 0, and with a single POSIX writer, on 4 to 64 ranks, syncing to storage before stopping the clock. Every method reached 210 to 360 MiB/s, and gathering was the slowest at 1 GiB (about 216 MiB/s): the shared file system, not the access pattern, sets the limit, so MPI-IO brings no gain on SciTech at our scale. Two practical lessons: <code>/scratch</code> is local to each node, so multi-node writes there fail with "no such file", and without a sync the page cache inflated single-writer speed to 6.7 GB/s.</p>
+<p><b>CUDA (E13).</b> We ported the decode step to CUDA with one GPU thread per read, reusing the product table in GPU memory, and compared it on an NVIDIA RTX 6000 Ada with the OpenMP build on 8 physical cores of the same node (medians of 6 runs). Every GPU run reproduced the CPU output exactly.</p>
+<table>
+<tr><th>Input</th><th class="n">CPU 8 cores, decode</th><th class="n">GPU decode</th><th class="n">of which kernel</th><th class="n">setup, copies, host</th><th class="n">Decode speedup</th></tr>
+<tr><td>1 MiB</td><td class="n">0.71 s</td><td class="n">0.32 s</td><td class="n">0.13 s</td><td class="n">0.19 s</td><td class="n">2.2×</td></tr>
+<tr><td>4 MiB</td><td class="n">2.87 s</td><td class="n">0.66 s</td><td class="n">0.46 s</td><td class="n">0.20 s</td><td class="n">4.3×</td></tr>
+<tr><td>8 MiB</td><td class="n">5.74 s</td><td class="n">1.19 s</td><td class="n">0.90 s</td><td class="n">0.29 s</td><td class="n">4.8×</td></tr>
+</table>
+<p>The kernel sustains about 65 million Reed-Solomon decodes per second, roughly 48 times one CPU core (1.4 million per second), even though threads of a warp diverge: a clean read needs one decode, a damaged one up to hundreds. Copies to and from the GPU cost only 3 to 6% of the decode time; the fixed context setup (about 0.15 s) dominates at 1 MiB and fades as the input grows. For the whole run the gain is smaller (2.69 s vs 6.15 s at 8 MiB, 2.3×), because in the GPU build the channel and the vote still run on one CPU core: once decoding is fast, the remaining serial parts dominate, as Amdahl's law predicts. Moving the channel to the GPU as well, and batching larger inputs to amortize the setup, are the natural next steps.</p>
+
+<h2>9. Reproducibility</h2>
+<p><b>Repository.</b> github.com/salmansour17/dnastor, tag <code>final</code>: source (<code>src/</code>), tests, Slurm scripts (<code>slurm/</code>), module setup and environment capture (<code>env/</code>), the script that downloads the genome (<code>data/get_genome.sh</code>), plotting and model scripts, all CSVs, figures and job logs of the runs in this report (<code>results/</code>), and the report, EuroHPC plan and slides (<code>docs/</code>). <code>README.md</code> explains the build and options, <code>REPRODUCE.md</code> the exact commands.</p>
+<p><b>Running it.</b> <code>source env/modules.sh</code> (GCC 12.3.0, OpenMPI 4.1.5), then <code>bash slurm/submit_all.sh</code> submits the build and test job and then every experiment (E1 to E14), each through <code>sbatch</code> and <code>srun</code> with 3 repetitions; <code>python3 scripts/plot_results.py results/final</code> and <code>python3 scripts/model.py results/final</code> rebuild the figures, the summary table and the model fits. Compiler flags are <code>-O3 -march=native -std=gnu11</code>; the GPU build uses CUDA 12.8.1 through the course container (<code>module load hpc-course-cuda/12.8.1</code>, <code>cuda-exec</code>). We followed jobs with <code>squeue</code> and checked every job's state and run time with <code>sacct</code>.</p>
+<p><b>What must match.</b> Inputs are generated from seed 42 (or the downloaded genome, checked by SHA-256), and every random event is keyed by seed, fragment and copy, so read counts, repaired and failed reads, lost fragments and output fingerprints are identical for any number of ranks, threads or nodes; only times vary with node load. Each CSV row records the job ID, host, commit, build, ranks, threads, schedule and all parameters, and each job saves its modules, compiler versions, CPU model and OpenMP and Slurm variables in <code>results/logs/</code>. Appendix A adds further figures, Appendix B the full performance-model fits, and Appendix C the Slurm job of every experiment with an example job script.</p>
+
+<h2>10. Conclusions</h2>
+<p><b>What worked.</b> A custom, verifiable HPC application whose parallel versions reproduce the serial output exactly; near-ideal scaling per physical core; a bottleneck identified from three independent sources; and two optimizations, chosen from the profile, that together make the run 2.49 times faster on one core with identical output. <b>What did not.</b> Hybrid MPI + OpenMP and MPI-IO gave no advantage on this cluster, and multi-node runs are limited by the TCP exchange. <b>Limitations.</b> Synthetic data; independent per-base errors; no outer code, so dropout loses fragments at coverage below about 10; one byte per base in memory (about 120 MiB of RAM per MiB of input at coverage 10, 978 MiB per rank for 8 MiB on one rank); scale limited to 64 ranks by the student QOS. <b>Next steps.</b> An outer erasure code across fragments, 2-bit packed reads, a hierarchical exchange per node, and the multi-node campaign in our EuroHPC plan.</p>
+
+<div class="refs">
+<h2>References</h2>
+<p>Church, G. M., Gao, Y. and Kosuri, S. (2012). Next-generation digital information storage in DNA. Science 337, 1628.</p>
+<p>Goldman, N. et al. (2013). Towards practical, high-capacity, low-maintenance information storage in synthesized DNA. Nature 494, 77 to 80.</p>
+<p>Grass, R. N. et al. (2015). Robust chemical preservation of digital information on DNA in silica with error-correcting codes. Angewandte Chemie 54, 2552 to 2555.</p>
+<p>Erlich, Y. and Zielinski, D. (2017). DNA Fountain enables a robust and efficient storage architecture. Science 355, 950 to 954.</p>
+<p>Organick, L. et al. (2018). Random access in large-scale DNA data storage. Nature Biotechnology 36, 242 to 248.</p>
+<p>Heckel, R., Mikutis, G. and Grass, R. N. (2019). A characterization of the DNA data storage channel. Scientific Reports 9, 9663.</p>
+<p>Ceze, L., Nivala, J. and Strauss, K. (2019). Molecular digital data storage using DNA. Nature Reviews Genetics 20, 456 to 466.</p>
+</div>
+
+<h2>AI disclosure</h2>
+<p>Claude Code was used to help with the design and structuring of this report.</p>
+</body>
+</html>
