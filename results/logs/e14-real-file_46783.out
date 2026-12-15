@@ -1,0 +1,29 @@
+job 46783 on haskell, REPS=3, results in results/final
+dnastor mpi | 32 rank(s) x 1 thread(s) | schedule none | commit d623754
+input   4.48 MiB, 195823 oligos of 160 bases, coverage 15.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   2937762 total: 2507006 clean, 401353 repaired, 29403 failed | RS decode attempts 48974623
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint 5837ab3910523e45
+encode  GC 0.489, longest homopolymer 11 (sample of rank 0)
+time    total 1.399 s | read 0.002 encode 0.002 channel 0.053 shuffle 0.084 decode 1.239 route 0.167 vote 0.007 write 0.034 | decode imbalance 1.09 | peak RSS 88 MiB/rank
+dnastor mpi | 32 rank(s) x 1 thread(s) | schedule none | commit d623754
+input   4.48 MiB, 195823 oligos of 160 bases, coverage 15.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   2937762 total: 2507006 clean, 401353 repaired, 29403 failed | RS decode attempts 48974623
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint 5837ab3910523e45
+encode  GC 0.489, longest homopolymer 11 (sample of rank 0)
+time    total 1.376 s | read 0.002 encode 0.001 channel 0.050 shuffle 0.079 decode 1.219 route 0.137 vote 0.007 write 0.033 | decode imbalance 1.06 | peak RSS 88 MiB/rank
+dnastor mpi | 32 rank(s) x 1 thread(s) | schedule none | commit d623754
+input   4.48 MiB, 195823 oligos of 160 bases, coverage 15.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   2937762 total: 2507006 clean, 401353 repaired, 29403 failed | RS decode attempts 48974623
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint 5837ab3910523e45
+encode  GC 0.489, longest homopolymer 11 (sample of rank 0)
+time    total 1.379 s | read 0.002 encode 0.001 channel 0.050 shuffle 0.087 decode 1.211 route 0.135 vote 0.008 write 0.036 | decode imbalance 1.06 | peak RSS 88 MiB/rank
+E14 real file: >NC_000913.3 Escherichia coli str. K-12 substr. MG1655, complete genome
+original: 4699745 bytes, sha256 53bb6a51b6e92139ced1e38f74b7938781027c52200922ff03718c2237d23bb4
+decoded:  4699745 bytes, sha256 53bb6a51b6e92139ced1e38f74b7938781027c52200922ff03718c2237d23bb4
+RESULT: IDENTICAL, the decoded genome equals the original byte for byte
+dnastor mpi | 32 rank(s) x 1 thread(s) | schedule none | commit d623754
+input   4.48 MiB, 195823 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   1958648 total: 1671435 clean, 267738 repaired, 19475 failed | RS decode attempts 32751746
+result  MISMATCH | oligos lost 6 (0.0031%) | bytes wrong 144 | fingerprint 6ade0729ebb19595
+encode  GC 0.489, longest homopolymer 11 (sample of rank 0)
+time    total 0.922 s | read 0.001 encode 0.001 channel 0.028 shuffle 0.058 decode 0.834 route 0.145 vote 0.004 write 0.000 | decode imbalance 1.12 | peak RSS 64 MiB/rank

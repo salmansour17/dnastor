@@ -1,0 +1,16 @@
+job 46297 on haskell, REPS=3, results in results/final
+name, memory.total [MiB], driver_version
+NVIDIA RTX 6000 Ada Generation, 49140 MiB, 580.126.09
+src/gpu_decode.cu: In function 'long long int gpu_decode_reads(const uint8_t*, size_t, size_t, int, int, uint64_t, int, const uint8_t*, void*, uint8_t*, gpu_times_t*)':
+src/gpu_decode.cu:244:41: warning: '%s' directive output may be truncated writing up to 255 bytes into a region of size 128 [-Wformat-truncation=]
+  244 |     snprintf(t->device, sizeof t->device, "%s", prop.name);
+      |                                         ^~~~  ~~~~~~~~~
+In function 'int snprintf(char*, size_t, const char*, ...)',
+    inlined from 'long long int gpu_decode_reads(const uint8_t*, size_t, size_t, int, int, uint64_t, int, const uint8_t*, void*, uint8_t*, gpu_times_t*)' at src/gpu_decode.cu:244:9:
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:54:32: note: '__builtin_snprintf' output between 1 and 256 bytes into a destination of size 128
+   54 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~                                                  
+/usr/bin/ld: bin/gpu_main.o: relocation R_X86_64_32 against `.rodata.str1.8' can not be used when making a PIE object; recompile with -fPIE
+/usr/bin/ld: failed to set dynamic section sizes: bad value
+collect2: error: ld returned 1 exit status
+make: *** [Makefile:73: bin/dnastor_gpu] Error 1

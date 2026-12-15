@@ -1,0 +1,4 @@
+E14 real file: >NC_000913.3 Escherichia coli str. K-12 substr. MG1655, complete genome
+original: 4699745 bytes, sha256 53bb6a51b6e92139ced1e38f74b7938781027c52200922ff03718c2237d23bb4
+decoded:  4699745 bytes, sha256 53bb6a51b6e92139ced1e38f74b7938781027c52200922ff03718c2237d23bb4
+RESULT: IDENTICAL, the decoded genome equals the original byte for byte

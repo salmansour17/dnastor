@@ -44,6 +44,19 @@
 | E2b MPI, one rank per core | 8 MiB | 32 | 2.75 s | speedup 30.7, efficiency 96%, imbalance 1.03 | 3 |
 | E9 optimization (serial) | 2 MiB | naive vs dedup | 26.97 s vs 20.87 s | decode 23% faster, 23% fewer decodes, same output: yes | 3 |
 | E9 optimization (omp16) | 8 MiB | naive vs dedup | 9.84 s vs 7.69 s | decode 23% faster, 24% fewer decodes, same output: yes | 3 |
+| E12 ladder (serial) | 2 MiB | original | 32.05 s | 1.00x vs original, decode 31.28 s, same output: yes | 3 |
+| E12 ladder (serial) | 2 MiB | + dedup repair | 25.02 s | 1.28x vs original, decode 24.21 s, same output: yes | 3 |
+| E12 ladder (serial) | 2 MiB | + product table | 12.89 s | 2.49x vs original, decode 12.21 s, same output: yes | 3 |
+| E12 ladder (omp16) | 8 MiB | original | 10.06 s | 1.00x vs original, decode 9.28 s, same output: yes | 3 |
+| E12 ladder (omp16) | 8 MiB | + dedup repair | 8.03 s | 1.25x vs original, decode 7.43 s, same output: yes | 3 |
+| E12 ladder (omp16) | 8 MiB | + product table | 4.76 s | 2.11x vs original, decode 3.98 s, same output: yes | 3 |
+| E13 GPU | 1 MiB | e13-cpu1-1MiB | 5.57 s | decode 5.39 s | 6 |
+| E13 GPU | 1 MiB | e13-cpu8-1MiB | 0.76 s | decode 0.71 s | 6 |
+| E13 GPU | 4 MiB | e13-cpu8-4MiB | 3.07 s | decode 2.87 s | 6 |
+| E13 GPU | 8 MiB | e13-cpu8-8MiB | 6.15 s | decode 5.74 s | 6 |
+| E13 GPU | 1 MiB | e13-gpu-1MiB | 0.50 s | decode 0.32 s, same output as CPU: yes | 6 |
+| E13 GPU | 4 MiB | e13-gpu-4MiB | 1.41 s | decode 0.66 s, same output as CPU: yes | 6 |
+| E13 GPU | 8 MiB | e13-gpu-8MiB | 2.69 s | decode 1.19 s, same output as CPU: yes | 6 |
 | E10 output write | 256 MiB | collective, 4 rank(s) | n/a | 249 MiB/s | 3 |
 | E10 output write | 256 MiB | collective, 16 rank(s) | n/a | 273 MiB/s | 3 |
 | E10 output write | 256 MiB | collective, 32 rank(s) | n/a | 240 MiB/s | 3 |

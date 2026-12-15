@@ -1,0 +1,147 @@
+job 46299 on haskell, REPS=3, results in results/final
+name, memory.total [MiB], driver_version
+NVIDIA RTX 6000 Ada Generation, 49140 MiB, 580.126.09
+src/gpu_decode.cu: In function 'long long int gpu_decode_reads(const uint8_t*, size_t, size_t, int, int, uint64_t, int, const uint8_t*, void*, uint8_t*, gpu_times_t*)':
+src/gpu_decode.cu:244:41: warning: '%s' directive output may be truncated writing up to 255 bytes into a region of size 128 [-Wformat-truncation=]
+  244 |     snprintf(t->device, sizeof t->device, "%s", prop.name);
+      |                                         ^~~~  ~~~~~~~~~
+In function 'int snprintf(char*, size_t, const char*, ...)',
+    inlined from 'long long int gpu_decode_reads(const uint8_t*, size_t, size_t, int, int, uint64_t, int, const uint8_t*, void*, uint8_t*, gpu_times_t*)' at src/gpu_decode.cu:244:9:
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:54:32: note: '__builtin_snprintf' output between 1 and 256 bytes into a destination of size 128
+   54 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~                                                  
+dnastor gpu | 1 rank(s) x 1 thread(s) | schedule none | commit bceb716
+input   1.00 MiB, 43691 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   437888 total: 373654 clean, 59897 repaired, 4337 failed | RS decode attempts 7309811
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint 4c4783bb1de2114d
+encode  GC 0.502, longest homopolymer 10 (sample of rank 0)
+gpu     NVIDIA RTX 6000 Ada Generation | setup 0.161 s | copy in 0.005 s | kernel 0.130 s | copy out 0.004 s
+time    total 0.496 s | read 0.005 encode 0.007 channel 0.153 shuffle 0.000 decode 0.311 route 0.000 vote 0.020 write 0.000 | decode imbalance 1.00 | peak RSS 215 MiB/rank
+dnastor omp | 1 rank(s) x 8 thread(s) | schedule dynamic:64 | commit 8b9f34c
+input   1.00 MiB, 43691 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   437888 total: 373654 clean, 59897 repaired, 4337 failed | RS decode attempts 7309811
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint 4c4783bb1de2114d
+encode  GC 0.502, longest homopolymer 10 (sample of rank 0)
+time    total 0.762 s | read 0.003 encode 0.001 channel 0.020 shuffle 0.000 decode 0.713 route 0.000 vote 0.025 write 0.000 | decode imbalance 1.00 | peak RSS 96 MiB/rank
+dnastor gpu | 1 rank(s) x 1 thread(s) | schedule none | commit bceb716
+input   4.00 MiB, 174763 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   1747727 total: 1491484 clean, 238834 repaired, 17409 failed | RS decode attempts 29343818
+result  MISMATCH | oligos lost 6 (0.0034%) | bytes wrong 143 | fingerprint da0a5b454548d788
+encode  GC 0.509, longest homopolymer 8 (sample of rank 0)
+gpu     NVIDIA RTX 6000 Ada Generation | setup 0.138 s | copy in 0.020 s | kernel 0.460 s | copy out 0.015 s
+time    total 1.412 s | read 0.014 encode 0.027 channel 0.616 shuffle 0.000 decode 0.663 route 0.000 vote 0.091 write 0.000 | decode imbalance 1.00 | peak RSS 582 MiB/rank
+dnastor omp | 1 rank(s) x 8 thread(s) | schedule dynamic:64 | commit 8b9f34c
+input   4.00 MiB, 174763 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   1747727 total: 1491484 clean, 238834 repaired, 17409 failed | RS decode attempts 29343818
+result  MISMATCH | oligos lost 6 (0.0034%) | bytes wrong 143 | fingerprint da0a5b454548d788
+encode  GC 0.509, longest homopolymer 8 (sample of rank 0)
+time    total 3.070 s | read 0.012 encode 0.004 channel 0.077 shuffle 0.000 decode 2.876 route 0.000 vote 0.099 write 0.000 | decode imbalance 1.00 | peak RSS 455 MiB/rank
+dnastor gpu | 1 rank(s) x 1 thread(s) | schedule none | commit bceb716
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.507, longest homopolymer 9 (sample of rank 0)
+gpu     NVIDIA RTX 6000 Ada Generation | setup 0.170 s | copy in 0.040 s | kernel 0.895 s | copy out 0.030 s
+time    total 2.687 s | read 0.026 encode 0.056 channel 1.225 shuffle 0.000 decode 1.191 route 0.000 vote 0.188 write 0.000 | decode imbalance 1.00 | peak RSS 1066 MiB/rank
+dnastor omp | 1 rank(s) x 8 thread(s) | schedule dynamic:64 | commit 8b9f34c
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.507, longest homopolymer 9 (sample of rank 0)
+time    total 6.151 s | read 0.023 encode 0.008 channel 0.160 shuffle 0.000 decode 5.734 route 0.000 vote 0.224 write 0.000 | decode imbalance 1.00 | peak RSS 942 MiB/rank
+dnastor serial | 1 rank(s) x 1 thread(s) | schedule none | commit 8b9f34c
+input   1.00 MiB, 43691 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   437888 total: 373654 clean, 59897 repaired, 4337 failed | RS decode attempts 7309811
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint 4c4783bb1de2114d
+encode  GC 0.502, longest homopolymer 10 (sample of rank 0)
+time    total 5.605 s | read 0.003 encode 0.007 channel 0.144 shuffle 0.000 decode 5.427 route 0.000 vote 0.024 write 0.000 | decode imbalance 1.00 | peak RSS 120 MiB/rank
+dnastor gpu | 1 rank(s) x 1 thread(s) | schedule none | commit bceb716
+input   1.00 MiB, 43691 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   437888 total: 373654 clean, 59897 repaired, 4337 failed | RS decode attempts 7309811
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint 4c4783bb1de2114d
+encode  GC 0.502, longest homopolymer 10 (sample of rank 0)
+gpu     NVIDIA RTX 6000 Ada Generation | setup 0.164 s | copy in 0.005 s | kernel 0.130 s | copy out 0.004 s
+time    total 0.500 s | read 0.005 encode 0.007 channel 0.153 shuffle 0.000 decode 0.314 route 0.000 vote 0.021 write 0.000 | decode imbalance 1.00 | peak RSS 215 MiB/rank
+dnastor omp | 1 rank(s) x 8 thread(s) | schedule dynamic:64 | commit 8b9f34c
+input   1.00 MiB, 43691 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   437888 total: 373654 clean, 59897 repaired, 4337 failed | RS decode attempts 7309811
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint 4c4783bb1de2114d
+encode  GC 0.502, longest homopolymer 10 (sample of rank 0)
+time    total 0.763 s | read 0.003 encode 0.002 channel 0.020 shuffle 0.000 decode 0.713 route 0.000 vote 0.024 write 0.000 | decode imbalance 1.00 | peak RSS 96 MiB/rank
+dnastor gpu | 1 rank(s) x 1 thread(s) | schedule none | commit bceb716
+input   4.00 MiB, 174763 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   1747727 total: 1491484 clean, 238834 repaired, 17409 failed | RS decode attempts 29343818
+result  MISMATCH | oligos lost 6 (0.0034%) | bytes wrong 143 | fingerprint da0a5b454548d788
+encode  GC 0.509, longest homopolymer 8 (sample of rank 0)
+gpu     NVIDIA RTX 6000 Ada Generation | setup 0.131 s | copy in 0.020 s | kernel 0.463 s | copy out 0.016 s
+time    total 1.400 s | read 0.014 encode 0.027 channel 0.606 shuffle 0.000 decode 0.661 route 0.000 vote 0.091 write 0.000 | decode imbalance 1.00 | peak RSS 582 MiB/rank
+dnastor omp | 1 rank(s) x 8 thread(s) | schedule dynamic:64 | commit 8b9f34c
+input   4.00 MiB, 174763 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   1747727 total: 1491484 clean, 238834 repaired, 17409 failed | RS decode attempts 29343818
+result  MISMATCH | oligos lost 6 (0.0034%) | bytes wrong 143 | fingerprint da0a5b454548d788
+encode  GC 0.509, longest homopolymer 8 (sample of rank 0)
+time    total 3.062 s | read 0.012 encode 0.004 channel 0.079 shuffle 0.000 decode 2.859 route 0.000 vote 0.107 write 0.000 | decode imbalance 1.00 | peak RSS 459 MiB/rank
+dnastor gpu | 1 rank(s) x 1 thread(s) | schedule none | commit bceb716
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.507, longest homopolymer 9 (sample of rank 0)
+gpu     NVIDIA RTX 6000 Ada Generation | setup 0.169 s | copy in 0.044 s | kernel 0.895 s | copy out 0.031 s
+time    total 2.697 s | read 0.027 encode 0.056 channel 1.224 shuffle 0.000 decode 1.198 route 0.000 vote 0.191 write 0.000 | decode imbalance 1.00 | peak RSS 1072 MiB/rank
+dnastor omp | 1 rank(s) x 8 thread(s) | schedule dynamic:64 | commit 8b9f34c
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.507, longest homopolymer 9 (sample of rank 0)
+time    total 6.143 s | read 0.023 encode 0.009 channel 0.155 shuffle 0.000 decode 5.740 route 0.000 vote 0.214 write 0.000 | decode imbalance 1.00 | peak RSS 934 MiB/rank
+dnastor serial | 1 rank(s) x 1 thread(s) | schedule none | commit 8b9f34c
+input   1.00 MiB, 43691 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   437888 total: 373654 clean, 59897 repaired, 4337 failed | RS decode attempts 7309811
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint 4c4783bb1de2114d
+encode  GC 0.502, longest homopolymer 10 (sample of rank 0)
+time    total 5.523 s | read 0.003 encode 0.007 channel 0.145 shuffle 0.000 decode 5.344 route 0.000 vote 0.024 write 0.000 | decode imbalance 1.00 | peak RSS 116 MiB/rank
+dnastor gpu | 1 rank(s) x 1 thread(s) | schedule none | commit bceb716
+input   1.00 MiB, 43691 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   437888 total: 373654 clean, 59897 repaired, 4337 failed | RS decode attempts 7309811
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint 4c4783bb1de2114d
+encode  GC 0.502, longest homopolymer 10 (sample of rank 0)
+gpu     NVIDIA RTX 6000 Ada Generation | setup 0.170 s | copy in 0.005 s | kernel 0.131 s | copy out 0.004 s
+time    total 0.508 s | read 0.005 encode 0.007 channel 0.154 shuffle 0.000 decode 0.321 route 0.000 vote 0.020 write 0.000 | decode imbalance 1.00 | peak RSS 216 MiB/rank
+dnastor omp | 1 rank(s) x 8 thread(s) | schedule dynamic:64 | commit 8b9f34c
+input   1.00 MiB, 43691 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   437888 total: 373654 clean, 59897 repaired, 4337 failed | RS decode attempts 7309811
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint 4c4783bb1de2114d
+encode  GC 0.502, longest homopolymer 10 (sample of rank 0)
+time    total 0.757 s | read 0.003 encode 0.001 channel 0.020 shuffle 0.000 decode 0.708 route 0.000 vote 0.024 write 0.000 | decode imbalance 1.00 | peak RSS 96 MiB/rank
+dnastor gpu | 1 rank(s) x 1 thread(s) | schedule none | commit bceb716
+input   4.00 MiB, 174763 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   1747727 total: 1491484 clean, 238834 repaired, 17409 failed | RS decode attempts 29343818
+result  MISMATCH | oligos lost 6 (0.0034%) | bytes wrong 143 | fingerprint da0a5b454548d788
+encode  GC 0.509, longest homopolymer 8 (sample of rank 0)
+gpu     NVIDIA RTX 6000 Ada Generation | setup 0.139 s | copy in 0.022 s | kernel 0.463 s | copy out 0.016 s
+time    total 1.428 s | read 0.014 encode 0.028 channel 0.621 shuffle 0.000 decode 0.672 route 0.000 vote 0.092 write 0.000 | decode imbalance 1.00 | peak RSS 580 MiB/rank
+dnastor omp | 1 rank(s) x 8 thread(s) | schedule dynamic:64 | commit 8b9f34c
+input   4.00 MiB, 174763 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   1747727 total: 1491484 clean, 238834 repaired, 17409 failed | RS decode attempts 29343818
+result  MISMATCH | oligos lost 6 (0.0034%) | bytes wrong 143 | fingerprint da0a5b454548d788
+encode  GC 0.509, longest homopolymer 8 (sample of rank 0)
+time    total 3.069 s | read 0.012 encode 0.004 channel 0.079 shuffle 0.000 decode 2.873 route 0.000 vote 0.100 write 0.000 | decode imbalance 1.00 | peak RSS 458 MiB/rank
+dnastor gpu | 1 rank(s) x 1 thread(s) | schedule none | commit bceb716
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.507, longest homopolymer 9 (sample of rank 0)
+gpu     NVIDIA RTX 6000 Ada Generation | setup 0.156 s | copy in 0.044 s | kernel 0.897 s | copy out 0.030 s
+time    total 2.686 s | read 0.027 encode 0.056 channel 1.225 shuffle 0.000 decode 1.187 route 0.000 vote 0.190 write 0.000 | decode imbalance 1.00 | peak RSS 1067 MiB/rank
+dnastor omp | 1 rank(s) x 8 thread(s) | schedule dynamic:64 | commit 8b9f34c
+input   8.00 MiB, 349526 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   3495428 total: 2982526 clean, 478137 repaired, 34765 failed | RS decode attempts 58678535
+result  MISMATCH | oligos lost 10 (0.0029%) | bytes wrong 239 | fingerprint f604a7af62115f1e
+encode  GC 0.507, longest homopolymer 9 (sample of rank 0)
+time    total 6.138 s | read 0.023 encode 0.008 channel 0.162 shuffle 0.000 decode 5.733 route 0.000 vote 0.210 write 0.000 | decode imbalance 1.00 | peak RSS 942 MiB/rank
+dnastor serial | 1 rank(s) x 1 thread(s) | schedule none | commit 8b9f34c
+input   1.00 MiB, 43691 oligos of 160 bases, coverage 10.0, sub/ins/del 0.0050/0.0005/0.0005, nsym 12, repair dedup
+reads   437888 total: 373654 clean, 59897 repaired, 4337 failed | RS decode attempts 7309811
+result  BIT-EXACT | oligos lost 0 (0.0000%) | bytes wrong 0 | fingerprint 4c4783bb1de2114d
+encode  GC 0.502, longest homopolymer 10 (sample of rank 0)
+time    total 5.470 s | read 0.003 encode 0.007 channel 0.144 shuffle 0.000 decode 5.292 route 0.000 vote 0.024 write 0.000 | decode imbalance 1.00 | peak RSS 116 MiB/rank
