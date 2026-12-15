@@ -5,3 +5,5 @@ data/*.bin
 __pycache__/
 gmon.out
 perf.data*
+data/*.fna
+data/*.fna.gz
