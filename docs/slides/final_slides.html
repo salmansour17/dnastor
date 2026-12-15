@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dnastor: final presentation</title>
+<!--
+  Present: open this file in Chrome or Edge. Arrow keys, Space or a click move between slides;
+  F toggles full screen; Home / End jump to the first / last slide. Each slide animates when it appears.
+  Print or "Save as PDF" gives the static version (all slides, final state).
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root { --ink:#141A3A; --ink2:#1F2754; --paper:#F1F4F8; --card:#FBFCFE; --line:#D3DAE6; --soft:#4A5170; --pale:#B9C3E3; --blue:#2559C4; --blue-lt:#8FB0F5; --green:#16804F; --green-lt:#5FD39A; --red:#C7362D; --red-lt:#F2786E; }
+@page { size: 1920px 1080px; margin: 0; }
+html, body { margin: 0; padding: 0; background: #0B0E22; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: 'IBM Plex Sans', Arial, sans-serif; color: var(--ink); }
+section { width: 1920px; height: 1080px; box-sizing: border-box; position: relative; overflow: hidden; margin: 0 auto 24px; break-after: page;
+  background: var(--paper); padding: 96px 120px 140px; display: flex; flex-direction: column; gap: 34px; }
+section.dark { background: var(--ink); color: var(--paper); }
+h1, h2, h3, p, ul, table { margin: 0; }
+h1 { font-family: 'Bricolage Grotesque', Arial, sans-serif; font-size: 110px; font-weight: 800; line-height: 1.0; letter-spacing: -2px; }
+h2 { font-family: 'Bricolage Grotesque', Arial, sans-serif; font-size: 62px; font-weight: 700; line-height: 1.08; letter-spacing: -1px; }
+h3 { font-family: 'Bricolage Grotesque', Arial, sans-serif; font-size: 36px; font-weight: 700; line-height: 1.15; }
+p, li { font-size: 30px; line-height: 1.38; }
+.eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--blue); }
+.dark .eyebrow { color: var(--blue-lt); }
+.head { display: flex; flex-direction: column; gap: 10px; }
+.soft { color: var(--soft); } .dark .soft { color: var(--pale); }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.small { font-size: 24px; }
+.row { display: flex; gap: 28px; }
+.grow { flex: 1; }
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 30px; display: flex; flex-direction: column; gap: 10px; }
+.card.inv { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.card.deep { background: var(--ink2); border-color: #2E3870; color: var(--paper); }
+.big { font-family: 'Bricolage Grotesque', Arial, sans-serif; font-size: 76px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+.green { color: var(--green); } .red { color: var(--red); } .blue { color: var(--blue); }
+.speaker { position: absolute; right: 120px; bottom: 56px; font-family: 'JetBrains Mono', monospace; font-size: 22px; color: var(--soft); }
+.dark .speaker { color: var(--pale); }
+.source { position: absolute; left: 120px; bottom: 56px; width: 1300px; font-size: 22px; color: var(--soft); }
+.dark .source { color: var(--pale); }
+table { border-collapse: collapse; width: 100%; font-size: 27px; }
+th, td { padding: 10px 16px; border-bottom: 2px solid var(--line); text-align: left; }
+th { background: var(--ink); color: var(--paper); font-weight: 600; }
+img.fig { display: block; max-width: 100%; border-radius: 12px; background: #fff; }
+.pipe { display: flex; gap: 12px; align-items: stretch; }
+.pipe div { flex: 1; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 18px; }
+.pipe div.hot { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.pipe b { display: block; font-family: 'Bricolage Grotesque', Arial, sans-serif; font-size: 32px; }
+.pipe span { font-size: 23px; }
+
+/* horizontal bars */
+.bars { display: flex; flex-direction: column; gap: 18px; }
+.bar { display: grid; grid-template-columns: 330px 1fr 190px; align-items: center; gap: 18px; }
+.bar .lab { font-size: 26px; }
+.bar .val { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600; text-align: right; }
+.track { height: 46px; background: #E3E8F1; border-radius: 10px; overflow: hidden; position: relative; }
+.dark .track { background: #252D5C; }
+.fill { height: 100%; width: var(--w); background: var(--blue); border-radius: 10px; }
+.fill.g { background: var(--green); } .fill.r { background: var(--red); } .fill.grey { background: #9AA5B8; }
+.fill.lt { background: var(--red-lt); } .fill.bl { background: var(--blue-lt); }
+.inner { position: absolute; left: 0; top: 0; height: 100%; width: var(--w); background: rgba(0,0,0,.28); border-radius: 10px; }
+
+/* hash lines */
+.hash { font-family: 'JetBrains Mono', monospace; font-size: 22px; color: var(--pale); word-break: break-all; }
+.hash b { color: var(--green-lt); font-weight: 600; }
+
+/* ---------- presenting (screen only) ---------- */
+@media screen {
+  body.present { overflow: hidden; height: 100vh; }
+  body.present section { position: absolute; left: 0; top: 0; margin: 0; transform-origin: 0 0; visibility: hidden; }
+  body.present section.active { visibility: visible; }
+  body.present section.active .rise { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--d, 0) * 130ms + 120ms); }
+  body.present section.active .pop  { animation: pop .6s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(var(--d, 0) * 130ms + 120ms); }
+  body.present section.active .fill, body.present section.active .inner { animation: grow 1.3s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--d, 0) * 130ms + 300ms); }
+  body.present section.active .draw { stroke-dasharray: 1400; animation: draw 2.2s ease-out both; animation-delay: calc(var(--d, 0) * 250ms + 400ms); }
+  body.present section.active .dot { animation: pop .4s ease-out both; animation-delay: calc(var(--d, 0) * 250ms + 400ms + var(--k, 0) * 330ms); }
+  body.present section.active .pulse { animation: pulse 2.4s ease-in-out 1.4s infinite; }
+  body.present section.active .letter { animation: letter .35s ease-out both; animation-delay: calc(var(--k) * 70ms + 200ms); }
+  .hud { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #8E97BD; background: rgba(11,14,34,.6); padding: 4px 12px; border-radius: 999px; z-index: 9; }
+  .progress { position: fixed; left: 0; bottom: 0; height: 4px; background: #8FB0F5; z-index: 9; transition: width .4s; }
+}
+@media print {
+  .hud, .progress { display: none; }
+  section { transform: none !important; visibility: visible !important; position: relative !important; margin: 0 !important; }
+}
+.dot { transform-box: fill-box; transform-origin: center; }
+@keyframes rise { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { width: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1400; } to { stroke-dashoffset: 0; } }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(143,176,245,.0); } 50% { box-shadow: 0 0 0 14px rgba(143,176,245,.35); } }
+@keyframes letter { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="dark" style="justify-content:space-between">
+  <div class="row rise" style="justify-content:space-between"><p class="eyebrow">HPC group project · final presentation</p><p class="mono small soft">Group 4 · December 2026</p></div>
+  <div style="display:flex;flex-direction:column;gap:26px">
+    <p class="mono" style="font-size:44px;letter-spacing:8px">
+      <span class="letter" style="--k:0;color:#8FB0F5;display:inline-block">C</span><span class="letter" style="--k:1;color:#5FD39A;display:inline-block">A</span><span class="letter" style="--k:2;color:#8FB0F5;display:inline-block">C</span><span class="letter" style="--k:3;color:#5FD39A;display:inline-block">A</span>
+      <span class="letter" style="--k:4;color:#8FB0F5;display:inline-block">C</span><span class="letter" style="--k:5;color:#5FD39A;display:inline-block">A</span><span class="letter" style="--k:6;color:#F2786E;display:inline-block">T</span><span class="letter" style="--k:7;color:#E9E3C8;display:inline-block">G</span>
+      <span class="letter" style="--k:8;color:#8FB0F5;display:inline-block">C</span><span class="letter" style="--k:9;color:#5FD39A;display:inline-block">A</span><span class="letter" style="--k:10;color:#5FD39A;display:inline-block">A</span><span class="letter" style="--k:11;color:#8FB0F5;display:inline-block">C</span>
+    </p>
+    <h1 class="rise" style="--d:6">Hard drives made of DNA</h1>
+    <p class="rise" style="--d:7;font-size:40px;color:#B9C3E3">dnastor: a parallel DNA storage simulator in C with MPI, OpenMP, MPI-IO and CUDA</p>
+  </div>
+  <p class="small soft rise" style="--d:9">Salma Alnsour · Sanad Albilleh · Lama Moucattash · Adam Khoury · Issam Arida · Habib Rahhal &nbsp;·&nbsp; github.com/salmansour17/dnastor</p>
+  <p class="speaker">Salma</p>
+</section>
+
+<!-- 2 -->
+<section>
+  <div class="head rise"><p class="eyebrow">The problem</p><h2>Reading data back from DNA is a computing problem</h2></div>
+  <div class="row" style="flex:1">
+    <div class="card inv grow pop" style="--d:1;justify-content:center"><p class="big" style="font-size:120px"><span class="count" data-to="1880" data-dec="0">1,880</span></p><p style="font-size:36px">core-hours</p><p style="color:#B9C3E3">to decode a 1 TiB DNA archive, even after our optimizations (6.45 core-s per MiB, measured)</p></div>
+    <div class="grow" style="display:flex;flex-direction:column;gap:22px;justify-content:center">
+      <div class="card rise" style="--d:3"><h3>Why DNA</h3><p class="soft">About 215 PB per gram (Erlich and Zielinski, 2017), centuries of shelf life, no power.</p></div>
+      <div class="card rise" style="--d:4"><h3>Why it is hard</h3><p class="soft">Synthesis and sequencing add wrong, extra and missing bases. Every read must be corrected.</p></div>
+      <div class="card rise" style="--d:5"><h3>Why HPC</h3><p class="soft">Millions of independent reads, but their cost varies a hundredfold.</p></div>
+    </div>
+  </div>
+  <p class="speaker">Sanad</p>
+</section>
+
+<!-- 3 -->
+<section>
+  <div class="head rise"><p class="eyebrow">The application</p><h2>From a file to DNA and back, every byte checked</h2></div>
+  <div class="pipe">
+    <div class="rise" style="--d:1"><b>Encode</b><span>24 B data + 4 B index + 12 B Reed-Solomon parity = 160 bases</span></div>
+    <div class="rise" style="--d:2"><b>Channel</b><span>Poisson copies; 0.5% wrong, 0.05% extra, 0.05% missing bases</span></div>
+    <div class="rise" style="--d:3"><b>Shuffle</b><span>reads arrive in random order (MPI all-to-all)</span></div>
+    <div class="hot rise pulse" style="--d:4"><b>Decode</b><span>RS(40,28) decoding; repair reads with one indel</span></div>
+    <div class="rise" style="--d:5"><b>Vote + verify</b><span>majority per fragment; compare with the input</span></div>
+  </div>
+  <div class="row">
+    <div class="card grow rise" style="--d:7"><h3>Workload and baseline</h3><p class="soft">A synthetic scientific field at any size, and the real 4.7 MB <i>E. coli</i> genome. Baseline: 1 core, 10.4 s per MiB, 98% of it decoding.</p></div>
+    <div class="card grow rise" style="--d:8"><h3>The hard part</h3><p class="soft">A read one base too long or short is retried at every position: up to 640 decodes for one read.</p></div>
+    <div class="card grow rise" style="--d:9"><h3>Fixed randomness</h3><p class="soft">Errors keyed by (seed, fragment, copy): identical output for any number of cores.</p></div>
+  </div>
+  <p class="speaker">Lama</p>
+</section>
+
+<!-- 4 -->
+<section>
+  <div class="head rise"><p class="eyebrow">Sensitivity</p><h2>Missing letters cost time; too few copies lose data</h2></div>
+  <div class="row" style="flex:1;align-items:center;gap:56px">
+    <div class="grow rise" style="--d:1"><img class="fig" src="../../results/final/figures/e7_coverage.png" style="width:100%"><p class="small soft" style="margin-top:10px">E7: cost grows with copies; data loss stops at coverage 10.</p></div>
+    <div class="grow" style="display:flex;flex-direction:column;gap:22px">
+      <h3 class="rise" style="--d:2">E6: decode time vs insertion and deletion rate</h3>
+      <div class="bars">
+        <div class="bar rise" style="--d:3"><span class="lab">0</span><div class="track"><div class="fill g" style="--w:2.2%;--d:3"></div></div><span class="val">0.07 s</span></div>
+        <div class="bar rise" style="--d:4"><span class="lab">0.05% (default)</span><div class="track"><div class="fill" style="--w:28.3%;--d:4"></div></div><span class="val">0.91 s</span></div>
+        <div class="bar rise" style="--d:5"><span class="lab">0.1%</span><div class="track"><div class="fill" style="--w:47.5%;--d:5"></div></div><span class="val">1.53 s</span></div>
+        <div class="bar rise" style="--d:6"><span class="lab">0.2% (6 lost)</span><div class="track"><div class="fill r" style="--w:72.7%;--d:6"></div></div><span class="val">2.34 s</span></div>
+        <div class="bar rise" style="--d:7"><span class="lab">0.4% (39 lost)</span><div class="track"><div class="fill r" style="--w:100%;--d:7"></div></div><span class="val">3.22 s</span></div>
+      </div>
+      <p class="soft rise" style="--d:9">Substitutions are cheap: 0.1% to 1% adds only 10%.</p>
+    </div>
+  </div>
+  <p class="source">E6 and E7, 1 MiB, 16 threads, 3 repetitions. Lost = fragments out of 43,691.</p>
+  <p class="speaker">Lama</p>
+</section>
+
+<!-- 5 -->
+<section>
+  <div class="head rise"><p class="eyebrow">HPC design</p><h2>MPI across nodes, OpenMP inside, the same answer everywhere</h2></div>
+  <table>
+    <tr class="rise" style="--d:1"><th style="width:22%">Technology</th><th style="width:44%">Where</th><th>Why</th></tr>
+    <tr class="rise" style="--d:2"><td>MPI</td><td>Block of fragments per rank; two <span class="mono">Alltoallv</span> exchanges</td><td>Scales across nodes; models the unordered read pool</td></tr>
+    <tr class="rise" style="--d:3"><td>OpenMP</td><td>Loops over fragments and reads, <span class="mono">schedule(runtime)</span></td><td>A read costs 1 to 640 decodes</td></tr>
+    <tr class="rise" style="--d:4"><td>MPI-IO</td><td>Collective / independent / gather writes</td><td>Parallel output of the rebuilt file</td></tr>
+    <tr class="rise" style="--d:5"><td>CUDA</td><td>Decode on the GPU, one thread per read</td><td>The 96% hot spot is massively parallel</td></tr>
+    <tr class="rise" style="--d:6"><td>Slurm</td><td>14 experiments, one command, 3 repetitions</td><td>Reproducible, environment logged</td></tr>
+  </table>
+  <p class="soft rise" style="--d:8">Four CPU builds and one GPU build from one source; all give the identical fingerprint.</p>
+  <p class="speaker">Adam</p>
+</section>
+
+<!-- 6 -->
+<section>
+  <div class="head rise"><p class="eyebrow">Strong scaling</p><h2>96% efficiency on 32 cores</h2></div>
+  <div class="row" style="flex:1;align-items:center;gap:40px">
+    <div class="rise" style="--d:1;flex:1.3;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px">
+      <svg viewBox="0 0 840 540" width="100%" aria-label="Speedup against cores: MPI and OpenMP follow the ideal line up to 32 cores">
+        <g stroke="#D3DAE6" stroke-width="1.5">
+          <line x1="80" y1="470" x2="780" y2="470"/><line x1="80" y1="382" x2="780" y2="382"/><line x1="80" y1="294" x2="780" y2="294"/>
+          <line x1="80" y1="206" x2="780" y2="206"/><line x1="80" y1="118" x2="780" y2="118"/><line x1="80" y1="30" x2="780" y2="30"/>
+        </g>
+        <g font-family="JetBrains Mono, monospace" font-size="20" fill="#4A5170" text-anchor="end">
+          <text x="66" y="476">1</text><text x="66" y="388">2</text><text x="66" y="300">4</text><text x="66" y="212">8</text><text x="66" y="124">16</text><text x="66" y="36">32</text>
+        </g>
+        <g font-family="JetBrains Mono, monospace" font-size="20" fill="#4A5170" text-anchor="middle">
+          <text x="80" y="500">1</text><text x="216" y="500">2</text><text x="352" y="500">4</text><text x="488" y="500">8</text><text x="624" y="500">16</text><text x="760" y="500">32</text>
+          <text x="420" y="532">physical cores</text>
+        </g>
+        <text x="20" y="260" font-family="JetBrains Mono, monospace" font-size="20" fill="#4A5170" transform="rotate(-90 20 260)" text-anchor="middle">speedup</text>
+        <polyline class="rise" style="--d:0" points="80,470 216,382 352,294 488,206 624,118 760,30" fill="none" stroke="#9AA5B8" stroke-width="3" stroke-dasharray="8 8"/>
+        <polyline class="draw" style="--d:1" points="80,470 216,382.6 352,295.6 488,209.4 624,124.8 760,45" fill="none" stroke="#2559C4" stroke-width="5"/>
+        <polyline class="draw" style="--d:2" points="80,470 216,383.3 352,295.6 488,209.9 624,122.3 760,35.4" fill="none" stroke="#16804F" stroke-width="5"/>
+        <g fill="#16804F">
+          <circle class="dot" style="--d:2;--k:0" cx="80" cy="470" r="8"/><circle class="dot" style="--d:2;--k:1" cx="216" cy="383.3" r="8"/><circle class="dot" style="--d:2;--k:2" cx="352" cy="295.6" r="8"/>
+          <circle class="dot" style="--d:2;--k:3" cx="488" cy="209.9" r="8"/><circle class="dot" style="--d:2;--k:4" cx="624" cy="122.3" r="8"/><circle class="dot" style="--d:2;--k:5" cx="760" cy="35.4" r="8"/>
+        </g>
+        <g font-family="IBM Plex Sans, Arial" font-size="22">
+          <rect x="110" y="40" width="22" height="6" fill="#16804F"/><text x="142" y="50" fill="#141A3A">MPI</text>
+          <rect x="110" y="72" width="22" height="6" fill="#2559C4"/><text x="142" y="82" fill="#141A3A">OpenMP</text>
+          <rect x="110" y="104" width="22" height="4" fill="#9AA5B8"/><text x="142" y="112" fill="#141A3A">ideal</text>
+        </g>
+      </svg>
+    </div>
+    <div class="grow" style="display:flex;flex-direction:column;gap:18px">
+      <div class="card pop" style="--d:4"><p class="big green"><span class="count" data-to="30.7" data-dec="1">30.7</span>×</p><p class="soft">MPI on 32 physical cores (OpenMP: 28.4×, 89%)</p></div>
+      <div class="card pop" style="--d:5"><p class="big"><span class="count" data-to="0.15" data-dec="2">0.15</span>%</p><p class="soft">serial fraction from an Amdahl fit; Karp-Flatt stays flat</p></div>
+      <div class="card rise" style="--d:6"><p class="soft"><b>Lesson:</b> Slurm counts hyperthreads as CPUs. Two threads on one core give only 1.4×, not 2×.</p></div>
+    </div>
+  </div>
+  <p class="source">E2b, one rank or thread per physical core (--hint=nomultithread), medians of 3. Baseline 1 core: 84.5 s for 8 MiB.</p>
+  <p class="speaker">Adam</p>
+</section>
+
+<!-- 7 -->
+<section>
+  <div class="head rise"><p class="eyebrow">Two nodes</p><h2>36× on 64 ranks; the network is the cost</h2></div>
+  <div class="card rise" style="--d:1;gap:18px">
+    <h3>E4: the same 32 ranks, one node vs two nodes</h3>
+    <div class="bars">
+      <div class="bar"><span class="lab">1 node (32 ranks)</span><div class="track"><div class="fill g" style="--w:70.9%;--d:2"></div><div class="inner" style="--w:68.3%;--d:2"></div></div><span class="val">3.87 s</span></div>
+      <div class="bar"><span class="lab">2 nodes (16 + 16)</span><div class="track"><div class="fill r" style="--w:100%;--d:3"></div><div class="inner" style="--w:74.9%;--d:3"></div></div><span class="val">5.46 s</span></div>
+    </div>
+    <p class="small soft">Dark part = decoding (3.73 s vs 4.09 s): almost the same. The extra time is the exchange over TCP.</p>
+  </div>
+  <div class="row">
+    <div class="card grow pop" style="--d:5"><p class="big"><span class="count" data-to="36.4" data-dec="1">36.4</span>×</p><p class="soft">on 64 ranks over 2 nodes (E2)</p></div>
+    <div class="card grow pop" style="--d:6"><p class="big"><span class="count" data-to="91" data-dec="0">91</span>%</p><p class="soft">weak scaling at 64 ranks (vs 2 ranks, E3)</p></div>
+    <div class="card grow pop" style="--d:7"><p class="big"><span class="count" data-to="2.33" data-dec="2">2.33</span> s</p><p class="soft">pure MPI is the best ranks × threads split (E5)</p></div>
+  </div>
+  <p class="source">Nodes julia and fortran (AMD EPYC, 2 × 128 cores), OpenMPI over TCP as recommended by the administrator.</p>
+  <p class="speaker">Habib</p>
+</section>
+
+<!-- 8 -->
+<section class="dark">
+  <div class="head rise"><p class="eyebrow">Bottleneck</p><h2>96% of the time is Reed-Solomon decoding</h2></div>
+  <div class="row">
+    <div class="card deep grow pop" style="--d:1"><p class="big" style="color:#F2786E"><span class="count" data-to="98" data-dec="0">98</span>%</p><p style="color:#B9C3E3">of the run is the decode phase (phase timers, E1)</p></div>
+    <div class="card deep grow pop" style="--d:2"><p class="big" style="color:#F2786E"><span class="count" data-to="96" data-dec="0">96</span>%</p><p style="color:#B9C3E3"><span class="mono">rs_decode</span> in gprof: 7.3 M calls for 438 k reads, about 17 per read</p></div>
+    <div class="card deep grow pop" style="--d:3"><p class="big" style="color:#8FB0F5">±2%</p><p style="color:#B9C3E3">six OpenMP schedules all equal (E8): not imbalance, the repair work itself</p></div>
+  </div>
+  <div class="card deep rise" style="--d:5;gap:16px">
+    <h3 style="color:#8FB0F5">Reads with a missing or extra letter</h3>
+    <div class="bars">
+      <div class="bar"><span class="lab" style="color:#B9C3E3">share of reads</span><div class="track"><div class="fill lt" style="--w:14%;--d:6"></div></div><span class="val" style="color:#F1F4F8">14%</span></div>
+      <div class="bar"><span class="lab" style="color:#B9C3E3">share of decodes</span><div class="track"><div class="fill lt" style="--w:96%;--d:7"></div></div><span class="val" style="color:#F1F4F8">96%</span></div>
+    </div>
+  </div>
+  <p class="source">perf is not installed on SciTech, so we profiled with gprof (E11).</p>
+  <p class="speaker">Issam</p>
+</section>
+
+<!-- 9 -->
+<section>
+  <div class="head rise"><p class="eyebrow">Optimization</p><h2>Two changes from the profile: 2.49× faster, same output</h2></div>
+  <div class="card rise" style="--d:1;gap:18px">
+    <h3>1 core, 2 MiB (E12, medians of 3)</h3>
+    <div class="bars">
+      <div class="bar"><span class="lab">Original</span><div class="track"><div class="fill grey" style="--w:100%;--d:2"></div></div><span class="val">32.05 s</span></div>
+      <div class="bar"><span class="lab">+ skip duplicate repairs</span><div class="track"><div class="fill" style="--w:78.1%;--d:4"></div></div><span class="val">25.02 s</span></div>
+      <div class="bar"><span class="lab">+ product table GF(2<sup>8</sup>)</span><div class="track"><div class="fill g" style="--w:40.2%;--d:6"></div></div><span class="val">12.89 s</span></div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="card grow pop" style="--d:8"><p class="big green"><span class="count" data-to="2.49" data-dec="2">2.49</span>×</p><p class="soft">on 1 core; 2.11× on 16 cores</p></div>
+    <div class="card grow rise" style="--d:9"><p class="soft"><b>1.</b> Deleting either of two equal neighbours gives the same read: skip it. 23% fewer decodes.</p></div>
+    <div class="card grow rise" style="--d:10"><p class="soft"><b>2.</b> One table load per multiplication instead of branches and log/exp: each decode twice as fast.</p></div>
+  </div>
+  <p class="source">Identical reads and fingerprint in every version. Smaller gain on 16 cores: the untouched parts now weigh more (Amdahl).</p>
+  <p class="speaker">Issam</p>
+</section>
+
+<!-- 10 -->
+<section class="dark">
+  <div class="head rise"><p class="eyebrow">Correctness</p><h2>A real genome, stored in DNA, back byte for byte</h2></div>
+  <div class="card deep rise" style="--d:1;gap:14px">
+    <p class="mono" style="font-size:24px;color:#8FB0F5">E. coli K-12 MG1655 · NCBI GCF_000005845.2 · <span class="count" data-to="4699745" data-dec="0">4,699,745</span> bytes</p>
+    <p class="hash rise" style="--d:3">original &nbsp;sha256 53bb6a51b6e92139ced1e38f74b7938781027c52200922ff03718c2237d23bb4</p>
+    <p class="hash rise" style="--d:6">decoded &nbsp;&nbsp;sha256 <b>53bb6a51b6e92139ced1e38f74b7938781027c52200922ff03718c2237d23bb4</b></p>
+    <p class="big pop" style="--d:9;color:#5FD39A">IDENTICAL</p>
+  </div>
+  <div class="row">
+    <div class="card deep grow pop" style="--d:10"><p class="big" style="font-size:60px"><span class="count" data-to="2.94" data-dec="2">2.94</span> M</p><p style="color:#B9C3E3">noisy reads; 401,353 repaired; 1.4 s on 32 cores</p></div>
+    <div class="card deep grow pop" style="--d:11"><p class="big" style="font-size:60px">138</p><p style="color:#B9C3E3">timed runs, one fingerprint per input: serial = OpenMP = MPI = hybrid = GPU</p></div>
+    <div class="card deep grow pop" style="--d:12"><p class="big" style="font-size:60px">2000/2000</p><p style="color:#B9C3E3">Reed-Solomon tests; 300/300 indel repairs</p></div>
+  </div>
+  <p class="source">E14 at coverage 15. At coverage 10, 6 of 195,823 fragments got no copies: the case for an outer code.</p>
+  <p class="speaker">Sanad</p>
+</section>
+
+<!-- 11 -->
+<section>
+  <div class="head rise"><p class="eyebrow">Technology exploration</p><h2>GPU: 4.8× faster decoding; MPI-IO: no gain here</h2></div>
+  <div class="card rise" style="--d:1;gap:18px">
+    <h3>Decoding 8 MiB on the same node</h3>
+    <div class="bars">
+      <div class="bar"><span class="lab">CPU, 8 cores</span><div class="track"><div class="fill" style="--w:100%;--d:2"></div></div><span class="val">5.74 s</span></div>
+      <div class="bar"><span class="lab">GPU, RTX 6000 Ada</span><div class="track"><div class="fill g" style="--w:20.7%;--d:4"></div><div class="inner" style="--w:15.7%;--d:4"></div></div><span class="val">1.19 s</span></div>
+    </div>
+    <p class="small soft">Dark part = kernel (0.90 s). Copies to and from the GPU: 3 to 6%. About 65 M decodes per second, roughly 48 CPU cores. Same output.</p>
+  </div>
+  <div class="row">
+    <div class="card grow pop" style="--d:6"><p class="big green"><span class="count" data-to="4.8" data-dec="1">4.8</span>×</p><p class="soft">GPU vs 8 cores (2.3× for the whole run: Amdahl)</p></div>
+    <div class="card grow rise" style="--d:7"><h3>MPI-IO (E10)</h3><p class="soft">210 to 360 MiB/s for collective, independent, gather and POSIX alike: the shared file system is the limit.</p></div>
+    <div class="card grow rise" style="--d:8"><h3>Lesson</h3><p class="soft"><span class="mono">/scratch</span> is local to each node: multi-node writes there fail.</p></div>
+  </div>
+  <p class="source">E13 (CUDA 12.8 in the course container, medians of 6) and E10 (256 MiB and 1 GiB, 4 to 64 ranks).</p>
+  <p class="speaker">Habib</p>
+</section>
+
+<!-- 12 -->
+<section class="dark">
+  <div class="head rise"><p class="eyebrow">Conclusions and scale-up</p><h2>What we learned, and what comes next</h2></div>
+  <div class="row" style="flex:1">
+    <div class="card deep grow rise" style="--d:1"><h3 style="color:#8FB0F5">Learned</h3><p style="color:#B9C3E3;font-size:27px">Near-ideal scaling per core; the network between nodes is the multi-node cost; profile first, then optimize: 2.49× with identical results; the GPU fits the hot spot.</p></div>
+    <div class="card deep grow rise" style="--d:2"><h3 style="color:#8FB0F5">EuroHPC</h3><p style="color:#B9C3E3;font-size:27px">LUMI-C or MareNostrum 5 GPP: about <span class="count" data-to="175" data-dec="0">175</span> node-hours to decode a 1 TiB archive in 64 GiB batches on 8+ nodes, plus a fast-interconnect scaling study.</p></div>
+    <div class="card deep grow rise" style="--d:3"><h3 style="color:#8FB0F5">Next</h3><p style="color:#B9C3E3;font-size:27px">Outer erasure code against dropout; 2-bit packed reads (4× less memory); hierarchical exchange per node; channel on the GPU.</p></div>
+  </div>
+  <p class="small rise" style="--d:5;color:#B9C3E3"><b style="color:#F1F4F8">Contributions</b> · Salma: design, implementation, integration, report · Lama: cluster runs, error model, models · Adam: MPI-IO, EuroHPC plan · Issam: optimizations, profiling · Sanad: Reed-Solomon tests, product table · Habib: Slurm automation, GPU</p>
+  <p class="speaker">Salma</p>
+</section>
+
+<div class="hud" id="hud"></div>
+<div class="progress" id="progress"></div>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('section'));
+  var hud = document.getElementById('hud'), bar = document.getElementById('progress');
+  var cur = 0;
+  if (window.matchMedia && window.matchMedia('print').matches) return;
+  document.body.classList.add('present');
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    var x = (window.innerWidth - 1920 * s) / 2, y = (window.innerHeight - 1080 * s) / 2;
+    slides.forEach(function (el) { el.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')'; });
+  }
+  function format(v, dec) {
+    return v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function countUp(el) {
+    var to = parseFloat(el.dataset.to), dec = parseInt(el.dataset.dec || '0', 10);
+    var start = null, dur = 1300, delay = 450;
+    el.textContent = format(0, dec);
+    function step(t) {
+      if (start === null) start = t;
+      var k = Math.min(1, Math.max(0, (t - start - delay) / dur));
+      var e = 1 - Math.pow(1 - k, 3);
+      el.textContent = format(to * e, dec);
+      if (k < 1) requestAnimationFrame(step); else el.textContent = format(to, dec);
+    }
+    requestAnimationFrame(step);
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (el, k) { el.classList.toggle('active', k === cur); });
+    var el = slides[cur];
+    // restart CSS animations on the shown slide
+    el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
+    Array.prototype.forEach.call(el.querySelectorAll('.count'), countUp);
+    hud.textContent = (cur + 1) + ' / ' + slides.length + '   ← → to move · F full screen';
+    bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+    try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+  }
+  document.addEventListener('keydown', function (e) {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); show(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); show(cur - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {});
+    }
+  });
+  document.addEventListener('click', function (e) { show(e.clientX > window.innerWidth / 3 ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit);
+  fit();
+  var start = parseInt((location.hash || '#1').slice(1), 10);
+  show(isNaN(start) ? 0 : start - 1);
+})();
+</script>
+</body>
+</html>
